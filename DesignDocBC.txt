@@ -42,4 +42,35 @@ Issues List:
       reading from file. will test at later implimentation.
 3. tm struct was not reading as being initialized
     - moved tm initialization from if block
-4.
+
+
+Deliverables for packInv set 2:
+
+- write header element of LL
+ - file type
+ - version
+ - record count
+	- record count counter implimentation
+ - version flag
+- Create New Node in LL
+
+Plan:
+
+- add an unsigned int field to store the records counted as they are parsed
+  - needs to be after error checks to ensure we do not count skipped lines
+- Create struct definition for the Header information
+- Create LL chain elements, HeaderLL that holds Header, ElementLL holds Records, 
+  both lead to ElementLL or NULL
+- after confirming header in log, create the Header info
+- initialize Header fields 
+- create headerLL and assign Header 
+- test with accessing fields of Header in the HeaderLL
+
+Issues List:
+
+1. all fields retrieved from HeaderLL successfully, but there were artifacts when reading File type
+  - when defining the struct for header, fileType was given the dimension [4], not leaving space for 
+    '\0'
+  - set to 5 for now, but does not meet requirement of packing the header information into 8 bytes 
+    (9 as of now with the addictional character allocation), will need to remove the terminal as it
+    is written to .bin 

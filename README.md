@@ -63,4 +63,4 @@ To Work on after Demo (Expected completion Date is Saturday, Dec 5)
 
 - write LL to binary
 - impliment run length marker (-c)
-- 
+- impliment  sort record marker (-s)

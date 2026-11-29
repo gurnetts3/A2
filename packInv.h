@@ -9,6 +9,24 @@
 
 #include "sharedInv.h"
 
+typedef struct
+{
+    char fileType[5];
+    unsigned char version;
+    unsigned short int recordCount;
+    unsigned char versionFlag;
+}Header;
+
+typedef struct{
+    Record record;
+    struct ElementLL * nextElement;
+} ElementLL;
+
+typedef struct{
+    Header header;
+    ElementLL * nextElement;
+} HeaderLL;
+
 int checkHeader(char * line);
 
 int checkDayTime(char * line);

@@ -14,6 +14,9 @@
 #include "sharedInv.h"
 #include "packInv.h"
 
+
+
+
 void packInventory(int argc, char *argv[])
 {
     //Open File
@@ -26,7 +29,7 @@ void packInventory(int argc, char *argv[])
     }
 
     //read header
-    char line[256];
+    char line[400]; // counted max is 350, but overhead to test for now.
     if(fgets(line, sizeof(line), src) != NULL)
     {   
         int check = (checkHeader(line));
@@ -41,6 +44,11 @@ void packInventory(int argc, char *argv[])
             exit(1);
         }
     }
+
+    //Create Header and HeaderLL
+
+    Header header = {INVP,VERSION, 0,0};
+    HeaderLL HLL = {header, NULL};
 
     //iterate through lines in log
     while(fgets(line, sizeof(line), src) != NULL)
@@ -116,12 +124,20 @@ void packInventory(int argc, char *argv[])
         char note[nLen];
         strcpy(note, token);
 
+        //increment count of records
+        HLL.header.recordCount += 1;
+
         //test print
         printf("%d/%d/%d %d:%d:%d|%s|%s|%d|%s\n", 
             dt.tm_mday, dt.tm_mon+1, dt.tm_year+1900, dt.tm_hour, dt.tm_min, dt.tm_sec, 
             event, item, quantity, note);
         //printf("%jd\n", (intmax_t)unixTime); - UNIX TIME PRINT FOR TESTING
     }
+
+    //headerLL test
+    printf("Header Element:\n");
+    printf("FileType: %s Version: %hhu Record Count: %hu Version Flag: %hhu\n", 
+            HLL.header.fileType, HLL.header.version, HLL.header.recordCount, HLL.header.versionFlag);
 
     fclose(src);
 
