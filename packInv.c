@@ -19,7 +19,7 @@
 
 void packInventory(int argc, char *argv[])
 {
-    //Open File
+    // Open File
     FILE *src;
     src = fopen(argv[1], "r");
     if (src == NULL)
@@ -28,8 +28,8 @@ void packInventory(int argc, char *argv[])
         exit(1);
     }
 
-    //read header
-    char line[400]; // counted max is 350, but overhead to test for now.
+    // Read header
+    char line[400]; // Counted max is 350, but overhead to test for now.
     if(fgets(line, sizeof(line), src) != NULL)
     {   
         int check = (checkHeader(line));
@@ -45,17 +45,16 @@ void packInventory(int argc, char *argv[])
         }
     }
 
-    //Create Header and HeaderLL
-
+    // Create Header and HeaderLL
     Header header = {INVP,VERSION, 0,0};
-    HeaderLL HLL = {header, NULL};
+    HeaderLL hLL = {header, NULL};
 
-    //iterate through lines in log
+    // Iterate through lines in log
     while(fgets(line, sizeof(line), src) != NULL)
     {
         int check;
 
-        //datetime
+        // DATETIME
         char * token = strtok(line, "|\n");
         check = checkDayTime(token);
         
@@ -71,9 +70,9 @@ void packInventory(int argc, char *argv[])
         dt.tm_year-=1900;
         dt.tm_isdst = -1;
 
-        //time_t unixTime = mktime(&dt); - test for unixTime
+        time_t unixTime = mktime(&dt);
 
-        //event
+        // EVENT
         token = strtok(NULL, "|\n");
         check = checkEvent(token);
 
@@ -86,7 +85,16 @@ void packInventory(int argc, char *argv[])
         char event[eLen];
         strcpy(event, token);
 
-        //item
+        EventByte eB = {0};
+        eB.eventType = assignEventType(event);
+        eB.flagFR = assignFlagForReview(event);
+        eB.runLM = 0; // MUST CHANGE WHEN IMPLIMENTING -c
+        eB.reserved = 0x0;
+
+        unsigned char eventByte = (eB.eventType << 0) | (eB.flagFR) << 2 |
+                                     (eB.runLM) << 3 | (eB.reserved) << 4;
+
+        // ITEM
         token = strtok(NULL, "|\n");
         check = checkSKU(token);
 
@@ -99,7 +107,7 @@ void packInventory(int argc, char *argv[])
         char item[iLen];
         strcpy(item, token);
 
-        //quantity
+        // QUANTITY
         token = strtok(NULL, "|\n");
         check = checkQuantity(token);
 
@@ -108,10 +116,10 @@ void packInventory(int argc, char *argv[])
             continue;
         }
 
-        signed int quantity;
-        sscanf(token, "%d", &quantity);
+        char quantity;
+        sscanf(token, "%hhd", &quantity);
 
-        //note
+        //NOTE
         token = strtok(NULL, "|\n");
         check = checkNote(token);
 
@@ -124,20 +132,29 @@ void packInventory(int argc, char *argv[])
         char note[nLen];
         strcpy(note, token);
 
-        //increment count of records
-        HLL.header.recordCount += 1;
+        // Increment count of records
+        hLL.header.recordCount += 1;
 
-        //test print
-        printf("%d/%d/%d %d:%d:%d|%s|%s|%d|%s\n", 
+        // Test print
+        printf("%d/%d/%d %d:%d:%d|%s|%s|%hhd|%s\n", 
             dt.tm_mday, dt.tm_mon+1, dt.tm_year+1900, dt.tm_hour, dt.tm_min, dt.tm_sec, 
             event, item, quantity, note);
-        //printf("%jd\n", (intmax_t)unixTime); - UNIX TIME PRINT FOR TESTING
+        // printf("%jd\n", (intmax_t)unixTime); - UNIX TIME PRINT FOR TESTING
+
+        // Add to LL chain
+        Record record = {unixTime, eventByte, quantity, item, note};
+        ElementLL eLL = {record, iLen, nLen, NULL};
+
+        assignToLL(eLL, hLL);
+
     }
 
-    //headerLL test
+    // headerLL test
     printf("Header Element:\n");
     printf("FileType: %s Version: %hhu Record Count: %hu Version Flag: %hhu\n", 
-            HLL.header.fileType, HLL.header.version, HLL.header.recordCount, HLL.header.versionFlag);
+            hLL.header.fileType, hLL.header.version, hLL.header.recordCount, hLL.header.versionFlag);
+
+    testPrintLL(hLL);
 
     fclose(src);
 
@@ -225,5 +242,62 @@ int checkNote(char * line)
     else
     {
         return 1;
+    }
+}
+
+int assignEventType(char * event)
+{
+    if (strstr(event,"IN"))
+    {
+        return IN;
+    }
+    else if (strstr(event,"OUT"))
+    {
+        return OUT;
+    }
+    else if (strstr(event,"ADJ"))
+    {
+        return ADJ;
+    }
+    else
+    {
+        return ALERT;
+    }
+}
+
+int assignFlagForReview(char * event)
+{
+    if (strstr(event, "*"))
+    {
+        return 1;
+    }
+    else
+    {
+        return 0;
+    }
+}
+
+void assignToLL(ElementLL eLL, HeaderLL hLL)
+{
+    ElementLL * next = hLL.nextElement;
+
+    while (next != NULL)
+    {
+        next = next->nextElement;
+    }
+
+    next->nextElement = &eLL;
+}
+
+void testPrintLL(HeaderLL hLL)
+{
+    ElementLL * next = hLL.nextElement;
+    int c = 0;
+
+    while(next != NULL)
+    {
+        c++;
+        printf("%d", c);
+        next = next->nextElement;
     }
 }

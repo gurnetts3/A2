@@ -74,3 +74,39 @@ Issues List:
   - set to 5 for now, but does not meet requirement of packing the header information into 8 bytes 
     (9 as of now with the addictional character allocation), will need to remove the terminal as it
     is written to .bin 
+
+
+Deliverables for packInv set 3:
+
+- fill in struct of LL element
+ - timestamp
+ - event byte
+	- event type
+	- flag for review
+	- run-length marker
+ 	- reserved
+		-check if corrupted
+	- check for errors
+ - quantity
+ - SKU len
+	- get len
+ - SKU
+ - Note len
+	- get len
+ - Note
+
+ Plan:
+
+- make struct for eventByte bitfield
+  - declare all fields, inclduding reserved
+  - helper function using strstr the event type and * marker to assign bits
+  - reserved = 0x0;
+- convert tm struct to unix seconds
+- all other fields are assigned to variables (including lens)
+- create ElementLL and Record, assign Record to elementLL
+- traverse HeaderLL.next until NULL, then assign it the newly made ElementLL
+- assign variables to members in ElementLL.record
+
+Issues List:
+
+1. Segmentation Dump while attempting to write to LL

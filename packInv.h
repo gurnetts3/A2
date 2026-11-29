@@ -17,8 +17,10 @@ typedef struct
     unsigned char versionFlag;
 }Header;
 
-typedef struct{
+typedef struct ElementLL{
     Record record;
+    char SKULen;
+    char NoteLen;
     struct ElementLL * nextElement;
 } ElementLL;
 
@@ -26,6 +28,13 @@ typedef struct{
     Header header;
     ElementLL * nextElement;
 } HeaderLL;
+
+typedef struct{
+    unsigned int eventType:2;
+    unsigned int flagFR:1;
+    unsigned int runLM:1;
+    unsigned int reserved:4;
+}EventByte;
 
 int checkHeader(char * line);
 
@@ -38,5 +47,14 @@ int checkSKU(char * line);
 int checkQuantity(char * line);
 
 int checkNote(char * line);
+
+int assignEventType(char * event);
+
+int assignFlagForReview(char * event);
+
+void assignToLL(ElementLL eLL, HeaderLL hLL);
+
+void testPrintLL(HeaderLL hLL);
+
 
 #endif 
