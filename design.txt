@@ -1,0 +1,13 @@
+nov 29th
+
+PLAN
+
+first goal: Read the header
+- fread to convert header to unsigned char array so values are from 0-255 for bitwise operations and so functions dont stop at \0
+- parse the header string to seperate the fields and assign them in a struct after error checking
+- DIVERTED ISSUE: using memcpy and memcmpr instead of its str counterparts. str will stop at \0 which wont work for binary and mem will read up to n bytes.
+- ISSUE: thought i had to reverse the big endian format to get original number but thats not possible.
+- Done parsing the header:
+    - now have a struct with header fields after error checking
+
+secong goal:
