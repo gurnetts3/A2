@@ -9,5 +9,54 @@
 
 #include "sharedInv.h"
 
+typedef struct
+{
+    char fileType[5];
+    unsigned char version;
+    unsigned short int recordCount;
+    unsigned char versionFlag;
+}Header;
+
+typedef struct ElementLL{
+    Record record;
+    char SKULen;
+    char NoteLen;
+    struct ElementLL * nextElement;
+} ElementLL;
+
+typedef struct{
+    Header header;
+    ElementLL * nextElement;
+} HeaderLL;
+
+typedef struct{
+    unsigned int eventType:2;
+    unsigned int flagFR:1;
+    unsigned int runLM:1;
+    unsigned int reserved:4;
+}EventByte;
+
+int checkHeader(char * line);
+
+int checkDayTime(char * line);
+
+int checkEvent(char * line);
+
+int checkSKU(char * line);
+
+int checkQuantity(char * line);
+
+int checkNote(char * line);
+
+int assignEventType(char * event);
+
+int assignFlagForReview(char * event);
+
+void assignToLL(ElementLL eLL, HeaderLL * hLL);
+
+void testPrintLL(HeaderLL hLL);
+
+void freeLL(HeaderLL * hLL);
+
 
 #endif 
