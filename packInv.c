@@ -145,7 +145,7 @@ void packInventory(int argc, char *argv[])
         Record record = {unixTime, eventByte, quantity, item, note};
         ElementLL eLL = {record, iLen, nLen, NULL};
 
-        assignToLL(eLL, hLL);
+        assignToLL(eLL, &hLL);
 
     }
 
@@ -155,6 +155,10 @@ void packInventory(int argc, char *argv[])
             hLL.header.fileType, hLL.header.version, hLL.header.recordCount, hLL.header.versionFlag);
 
     testPrintLL(hLL);
+
+    freeLL(&hLL);
+
+    
 
     fclose(src);
 
@@ -277,16 +281,39 @@ int assignFlagForReview(char * event)
     }
 }
 
-void assignToLL(ElementLL eLL, HeaderLL hLL)
+void assignToLL(ElementLL eLL, HeaderLL * hLL)
 {
-    ElementLL * next = hLL.nextElement;
+    ElementLL * newELL = malloc(sizeof(ElementLL));
+    if(newELL == NULL)
+    {
+        fprintf(stderr,"Failed to allocate memory for ElementLL");
+        exit(1);
+    }
 
-    while (next != NULL)
+    * newELL = eLL;
+
+    newELL->record.sku = malloc(sizeof(char) * (newELL->SKULen + 1));
+    strcpy(newELL->record.sku, eLL.record.sku);
+
+    newELL->record.note = malloc(sizeof(char) * (newELL->NoteLen + 1));
+    strcpy(newELL->record.note, eLL.record.note);
+
+    if (hLL->nextElement == NULL)
+    {
+        hLL->nextElement = newELL;
+    }
+    else
+    {
+        ElementLL * next = hLL->nextElement;
+
+    while (next->nextElement != NULL)
     {
         next = next->nextElement;
     }
 
-    next->nextElement = &eLL;
+    next->nextElement = newELL;
+    }
+    
 }
 
 void testPrintLL(HeaderLL hLL)
@@ -294,10 +321,30 @@ void testPrintLL(HeaderLL hLL)
     ElementLL * next = hLL.nextElement;
     int c = 0;
 
+    printf("Elements:\n");
+
     while(next != NULL)
     {
+        Record r = next->record;
         c++;
-        printf("%d", c);
+        printf("element: %2d timestamp: %u even: %u quantity: %2d S#: %d SKU: %s N#: %2d note: %s\n",
+             c, r.timestamp, r.even, r.quantity, next->SKULen,r.sku, next->NoteLen, r.note);
         next = next->nextElement;
     }
+}
+
+void freeLL(HeaderLL * hLL)
+{
+    ElementLL * current = hLL->nextElement;
+
+    while (current != NULL)
+    {
+        ElementLL * temp = current->nextElement;
+        free(current->record.sku);
+        free(current->record.note);
+        free(current);
+        current = temp;
+    }
+
+    hLL->nextElement = NULL;
 }

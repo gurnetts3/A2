@@ -110,3 +110,17 @@ Deliverables for packInv set 3:
 Issues List:
 
 1. Segmentation Dump while attempting to write to LL
+  - assignToLL was not passing pointers to the LL elements, so all assignment was going to temporary variables and were
+  destroyed on exit.
+  - implimenting elements as pointers, with malloc and free implimentation
+  - before implimenting, need to consider that memory will need to be freed before exiting
+  packageInventory. since a single LL is implimented, first attempt will be to traverse
+  the LL, storing the pointer of nextElement to a temporary pointer, then freeing the 
+  memory for the node before moving on
+2. Once records were assigned to LL, attempting to read the SKU and notes produced artifacts,
+   while some quantities showed extremely large values
+  -most artifacts were single characters. as the data type for them is char *,  allocation
+   may be required for those fields when allocating for the ElementLL.
+  - adjusting to allocate strlen for those fields, and adjust free as well
+3. artifacts gone, though nothing exists if fields.
+  -going to attempt to assign eLL its own string through strcpy 

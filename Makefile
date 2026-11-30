@@ -2,7 +2,7 @@ CC = gcc
 CFLAGS = -Wall -std=c99
 
 make: main.o packInv.o readInv.o
-	$(CC) $(CFLAGS) main.o packInv.o readInv.o
+	$(CC) $(CFLAGS) -g main.o packInv.o readInv.o
 
 main.o: main.c sharedInv.h
 	$(CC) $(CFLAGS) -c main.c 

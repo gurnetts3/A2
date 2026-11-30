@@ -52,9 +52,11 @@ int assignEventType(char * event);
 
 int assignFlagForReview(char * event);
 
-void assignToLL(ElementLL eLL, HeaderLL hLL);
+void assignToLL(ElementLL eLL, HeaderLL * hLL);
 
 void testPrintLL(HeaderLL hLL);
+
+void freeLL(HeaderLL * hLL);
 
 
 #endif 
