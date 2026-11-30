@@ -1,0 +1,7 @@
+nov 29
+
+- currently no .bin file
+    - plan is to do error checking when merging with ben so i have a .bin file to test with.
+
+
+

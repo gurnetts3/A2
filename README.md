@@ -7,17 +7,21 @@
 -readinv
 
 By Thursday
--open the .bin and read the header.
--helper file that contains helper functions
-	-error checking file (bytes written to correct places)
-	-check the header [invp,version,flag,record count]
+
+- open the .bin and read the header.
+- helper file that contains helper functions UPDATE:(cant use helper file for submission spec purposes)
+	- error checking file (bytes written to correct places)
+	- check the header [invp,version,flag,record count]
 
 By Saturday
-  -read records into dynamic array with realloc
-  -helper function for record parsing
-  	-timemstamp, event, byte, qty, sku, note
+
+- read records into dynamic array with realloc
+- helper function for record parsing
+    - timemstamp, event, byte, qty, sku, note
+
 By Sunday
-	-build and format report
+
+- build and format report
 
 
 ----Ben----
@@ -63,4 +67,4 @@ To Work on after Demo (Expected completion Date is Saturday, Dec 5)
 
 - write LL to binary
 - impliment run length marker (-c)
-- impliment  sort record marker (-s)
+- 

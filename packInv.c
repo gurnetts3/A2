@@ -1,15 +1,11 @@
 /* packInv.c
  *
- * Author: Ben C
- * Lab instructor: Hanan S.
- * Lecture instructor: Hanan S.
+ * Author: <TODO: your name here>
+ * Lab instructor: <TODO: Your lab instructor's name here>
+ * Lecture instructor: <TODO: Your lecture instructor's name here>
  */
 
 #include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-#include <time.h>
-#include <stdint.h>
 
 #include "sharedInv.h"
 #include "packInv.h"
