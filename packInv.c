@@ -6,6 +6,11 @@
  */
 
 #include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <time.h>
+#include <stdint.h>
+#include <getopt.h>
 
 #include "sharedInv.h"
 #include "packInv.h"
@@ -324,7 +329,7 @@ void testPrintLL(HeaderLL hLL)
         Record r = next->record;
         c++;
         printf("element: %2d timestamp: %u even: %u quantity: %2d S#: %d SKU: %s N#: %2d note: %s\n",
-             c, r.timestamp, r.even, r.quantity, next->SKULen,r.sku, next->NoteLen, r.note);
+             c, r.timestamp, r.event, r.quantity, next->SKULen,r.sku, next->NoteLen, r.note);
         next = next->nextElement;
     }
 }

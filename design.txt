@@ -39,3 +39,22 @@ general:
 - update the makefile quickly
 - update main with usage and switch statements
 - plan is to implement lecture code using flags and error check, .log =>pack, .bin=>read
+
+
+Dec 2
+- POTENTIAL ISSUE: -e flag only accepts uppercase, ex. "in" would be rejected
+- changed even to event in sharedInv
+
+second goal cont'd
+- longer than imagined so i had to create helper functions:
+    -parse_options helper to handle command line options
+    -load_records helper to load the record structs into an array via a loop
+    -helper for load_records: read_record that reads one record into an array. 
+    -helpers for read_record: read_sku and read_note to read bytes after the fixed operations(all bytes up to the sku are fixed)
+    -read_sku mallocs and reads the sku bytes
+    -read_note reads note length byte, mallocs and reads note if in valid range and checks if run length is set
+
+- committing now, need to add purpose, parameters, return for new functions in readinv.h
+
+Ben just committed a working program that creates the .bin file so I have something to work/test with.
+

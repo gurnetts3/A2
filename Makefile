@@ -4,7 +4,6 @@ CFLAGS = -Wall -std=c99
 main: main.o packInv.o readInv.o
 	$(CC) $(CFLAGS) -g -o main main.o packInv.o readInv.o
 
-
 main.o: main.c sharedInv.h
 	$(CC) $(CFLAGS) -c main.c
 

@@ -9,6 +9,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
+#include <getopt.h>
 #include "sharedInv.h"
 
 void printUsage(void){
@@ -64,18 +65,21 @@ int main(int argc, char *argv[]){
     }
     
     //check usage flag
-    if (usage_flag == 1) {
+    if (usage_flag == 1){
+        printUsage();
         exit(EXIT_SUCCESS);
     }
     //check input file (required)
-    if (inputFile == NULL) {
+    if (inputFile == NULL){
+        printUsage();
         exit(EXIT_FAILURE);
     }
     //check file extension
     extension = strrchr(inputFile, '.');
     
     //file extension required
-    if (extension == NULL) {
+    if (extension == NULL){
+        printUsage();
         exit(EXIT_FAILURE);
     }
     //file extension must be .log or .bin

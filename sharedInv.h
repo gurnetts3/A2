@@ -29,7 +29,7 @@
 
 typedef struct {
     unsigned int timestamp;
-    unsigned char even;
+    unsigned char event;
     char quantity;
     char  *sku;
     char  *note;
