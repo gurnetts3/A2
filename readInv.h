@@ -33,8 +33,14 @@ typedef struct{
 //returns: the value of the 16bit int
 unsigned int bytes_to_16int(unsigned char bytes[]);
 
+//purpose: free memory for array of Record structs
+//parameters: records(pointer to array of Record structs), count(number of records in the array)
+//returns: none
 void free_recs(Record *records, unsigned int count);
 
+//purpose: free memory for sku and note fields of a Record struct
+//parameters: record(pointer to Record struct)
+//returns: none
 void free_rec_sku_note(Record *record);
 
 //purpose: parse command line options for reading inventory records
@@ -50,12 +56,24 @@ int parse_read_opts(int argc, char *argv[], read_opt *options);
 //returns: 0 or 1 (pass or fail)
 int readHeader(FILE *fp, bin_header *header);
 
+//purpose: load records from file into an array of Record structs
+//parameters: fp(pointer to file), rec_cnt(number of records to load)
+//return: pointer to array of Record structs or NULL if failed
 Record *load_recs(FILE *fp, unsigned int rec_cnt);
 
+//purpose: helper for load_recs - read a single record
+//parameters: fp(pointer to file), record(pointer to Record struct)
+//return: 0 or 1 (pass or fail)
 int read_rec(FILE *fp, Record *record);
 
+//purpose: helper for read_rec - read the SKU
+//parameters: fp(pointer to file), record(pointer to Record struct), sku_len(length of SKU)
+//return: 0 or 1 (pass or fail)
 int read_sku(FILE *fp, Record *record, unsigned char sku_len);
 
+//purpose: helper for read_rec - read the note
+//parameters: fp(pointer to file), record(pointer to Record struct), run_len(length of note)
+//return: 0 or 1 (pass or fail)
 int read_note(FILE *fp, Record *record, int run_len);
 
 //purpose: read and display inventory records from bin file

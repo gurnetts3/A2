@@ -13,7 +13,7 @@
 #include "readInv.h"
 #include "sharedInv.h"
 
-//helper for record count to convert it to an int
+//helper for record count to convert it to an int big endain
 unsigned int bytes_to_16int(unsigned char bytes[]){ //gets passed pointer to beginning of bytes
     unsigned int value;
 
@@ -29,6 +29,7 @@ void free_recs(Record *records, unsigned int count){
     }
     free(records); //free the array itself
 }
+
 //helper to free memory for record fields
 void free_rec_sku_note(Record *record){
     free(record->sku); //free(NULL) is safe
@@ -123,7 +124,7 @@ int readHeader(FILE *fp, bin_header *header){
     }
     header->ver = temp_header_chars[4]; //copy the version into the header structure
 
-    //record count(5-6) convert two bytes to a 16-bit unsigned integer
+    //record count(5-6) convert two bytes to a 16-bit unsigned integer(big endian)
     header->rec_cnt = bytes_to_16int(temp_header_chars + 5);
     
     //check version flag (7)
@@ -311,10 +312,10 @@ void readInventory(int argc, char *argv[]){
     }
 
     //temporary test(DELETE)
-    //test_recs(records, header.rec_cnt);
+    test_recs(records, header.rec_cnt);
 
     //call helper to free mem
-    //free_recs(records, header.rec_cnt);
+    free_recs(records, header.rec_cnt);
 
 }
 
