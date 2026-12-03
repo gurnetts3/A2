@@ -12,6 +12,7 @@
 #include <getopt.h>
 #include "readInv.h"
 #include "sharedInv.h"
+#include <getopt.h>
 
 //helper for record count to convert it to an int big endain
 unsigned int bytes_to_16int(unsigned char bytes[]){ //gets passed pointer to beginning of bytes
@@ -305,17 +306,17 @@ void readInventory(int argc, char *argv[]){
     }
     
     //call helper to load records. (position is past the header at this point[8bytes])
-    records = load_recs(fp, header.rec_cnt);
+    //records = load_recs(fp, header.rec_cnt);
     fclose(fp);
     if (records == NULL){
         exit(EXIT_FAILURE);
     }
 
     //temporary test(DELETE)
-    test_recs(records, header.rec_cnt);
+    //test_recs(records, header.rec_cnt);
 
     //call helper to free mem
-    free_recs(records, header.rec_cnt);
+    //free_recs(records, header.rec_cnt);
 
 }
 

@@ -11,6 +11,7 @@
 #include <unistd.h>
 #include <getopt.h>
 #include "sharedInv.h"
+#include <getopt.h>
 
 void printUsage(void){
     printf("Usage: -i <filename> [options]\n");
