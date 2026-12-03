@@ -386,8 +386,8 @@ void testPrintLL(HeaderLL hLL)
     {
         Record r = next->record;
         c++;
-        printf("element: %2d timestamp: %u even: %u quantity: %2d S#: %d SKU: %s N#: %2d note: %s\n",
-             c, r.timestamp, r.even, r.quantity, next->SKULen,r.sku, next->NoteLen, r.note);
+        printf("element: %2d timestamp: %u event: %u quantity: %2d S#: %d SKU: %s N#: %2d note: %s\n",
+             c, r.timestamp, r.event, r.quantity, next->SKULen,r.sku, next->NoteLen, r.note);
         next = next->nextElement;
     }
 }
@@ -445,7 +445,7 @@ void testReadFromBinary(FILE * outRead)
         }
         
         fread(&element->record.timestamp, sizeof(unsigned int),1,outRead);
-        fread(&element->record.even, sizeof(unsigned char),1,outRead);
+        fread(&element->record.event, sizeof(unsigned char),1,outRead);
         fread(&element->record.quantity, sizeof(char),1,outRead);
 
         fread(&element->SKULen, sizeof(char),1,outRead);
@@ -460,8 +460,8 @@ void testReadFromBinary(FILE * outRead)
         element->record.note[(unsigned char)element->NoteLen] = '\0';
 
         int c = x + 1;
-        printf("element: %2d timestamp: %u even: %u quantity: %2d S#: %d SKU: %s N#: %2d note: %s\n",
-                c, element->record.timestamp, element->record.even, element->record.quantity, 
+        printf("element: %2d timestamp: %u event: %u quantity: %2d S#: %d SKU: %s N#: %2d note: %s\n",
+                c, element->record.timestamp, element->record.event, element->record.quantity, 
                 element->SKULen,element->record.sku, element->NoteLen, element->record.note);
 
         free(element->record.sku);
@@ -494,7 +494,7 @@ void writeElements(FILE * out, HeaderLL hLL)
 
     /*
     fwrite(&element->record.timestamp, sizeof(unsigned int),1,out);
-    fwrite(&element->record.even, sizeof(unsigned char),1,out);
+    fwrite(&element->record.event, sizeof(unsigned char),1,out);
     fwrite(&element->record.quantity, sizeof(char),1,out);
     fwrite(&element->SKULen, sizeof(char),1,out);
     fwrite(&element->record.sku, sizeof(char),element->SKULen,out);
@@ -505,7 +505,7 @@ void writeElements(FILE * out, HeaderLL hLL)
     while(element != NULL)
     {
         fwrite(&element->record.timestamp, sizeof(unsigned int),1,out);
-        fwrite(&element->record.even, sizeof(unsigned char),1,out);
+        fwrite(&element->record.event, sizeof(unsigned char),1,out);
         fwrite(&element->record.quantity, sizeof(char),1,out);
         fwrite(&element->SKULen, sizeof(char),1,out);
         fwrite(element->record.sku, sizeof(char),element->SKULen,out);
