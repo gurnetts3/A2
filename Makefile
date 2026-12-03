@@ -17,4 +17,4 @@ readInv.o: readInv.c readInv.h sharedInv.h
 .PHONY: clean
 
 clean:
-	rm -f *.o main a.out
+	rm -f *.o main a.out *.bin

@@ -124,3 +124,37 @@ Issues List:
   - adjusting to allocate strlen for those fields, and adjust free as well
 3. artifacts gone, though nothing exists if fields.
   -going to attempt to assign eLL its own string through strcpy 
+
+
+Deliverables for packInv set 4:
+
+- integrate fileLine functionality from merge
+- open write binary file
+- frwite header bytes to File
+- test output matches expected values
+- write elements to bin file
+- test output for elements
+
+Plan:
+
+- edit fileLine read from main and adjust to read flags relevent to packInv
+- open fileOut after LL is created
+- fwrite the elements inside header 
+- print the output back with fread to confirm proper writing to file
+- repeat for elements
+- test by making an element in loop and assigning values read, freeing up after each one is printed
+
+Issues List:
+
+1. while loop for command line argument reader did not pass the input file 
+  - error testing showed the loop was not being entered
+  - reset optind to the beginning of arguments, resolved issue
+
+2. Header wrote out succesfully and fread extracts values properly, but the hex for 
+   recordCount is in little-Endian
+  - shifted the positon of the bits manually by doing an or comparison of recordCount >> 8
+    and << 8. read's will have to accomodate for that. 
+3. Lines wrote to binary, hex values do not match space
+  - starting with UNIX time. going to integrate supplied solution
+4. Elements wrote to binary, sku and note produced artifacts
+  - manually inserted teminating characters to the ends of sku and note

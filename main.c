@@ -10,6 +10,7 @@
 #include <string.h>
 #include <unistd.h>
 #include "sharedInv.h"
+#include <getopt.h>
 
 void printUsage(void){
     printf("Usage: -i <filename> [options]\n");

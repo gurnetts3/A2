@@ -6,6 +6,11 @@
  */
 
 #include <stdio.h>
+#include <getopt.h>
+#include <stdlib.h>
+#include <string.h>
+#include <time.h>
+#include <unistd.h>
 
 #include "sharedInv.h"
 #include "packInv.h"
@@ -13,14 +18,46 @@
 
 
 
+
 void packInventory(int argc, char *argv[])
 {
     // Open File
-    FILE *src;
-    src = fopen(argv[1], "r");
+    FILE *src, *out, *outRead;
+    int opt;
+    char *inputFile = NULL;
+    char *outputFile = NULL;
+
+    optind = 1; 
+
+    while ((opt = getopt(argc, argv, "i:o:")) != -1) 
+    {
+        switch (opt) 
+        {
+            case 'i':
+                inputFile = optarg;
+                break;
+            case 'o':
+                outputFile = optarg;
+                break;
+            case '?':
+                break;
+            default:
+                printf("Failure to capture commandline flag\n");
+                exit(EXIT_FAILURE);
+        }
+    }
+
+    //check input file (required)
+    if (inputFile == NULL) 
+    {
+        printf("Input NULL\n");
+        exit(EXIT_FAILURE);
+    }            
+
+    src = fopen(inputFile, "r");
     if (src == NULL)
     {
-        fprintf(stderr,"Unable to open %s.", argv[1]);
+        fprintf(stderr,"Unable to open %s.", inputFile);
         exit(1);
     }
 
@@ -59,14 +96,18 @@ void packInventory(int argc, char *argv[])
             continue;
         }
 
-        struct tm dt = {0};
-        sscanf(token,"%d/%d/%d %d:%d:%d\n", &dt.tm_mday, &dt.tm_mon, &dt.tm_year, &dt.tm_hour, &dt.tm_min, &dt.tm_sec);
+        int yr, mon, da, hr, min, sec;
 
-        dt.tm_mon -=1;
-        dt.tm_year-=1900;
-        dt.tm_isdst = -1;
+        //struct tm dt = {0};
+        sscanf(token,"%d/%d/%d %d:%d:%d\n", &da, &mon, &yr, &hr, &min, &sec);
 
-        time_t unixTime = mktime(&dt);
+        //dt.tm_mon -=1;
+        //dt.tm_year-=1900;
+        //dt.tm_isdst = -1;
+
+        //time_t unixTime = mktime(&dt);
+        int unixTime = 0;
+        unixTime = getUnixTime(yr,mon,da,hr,min,sec);
 
         // EVENT
         token = strtok(NULL, "|\n");
@@ -132,8 +173,8 @@ void packInventory(int argc, char *argv[])
         hLL.header.recordCount += 1;
 
         // Test print
-        printf("%d/%d/%d %d:%d:%d|%s|%s|%hhd|%s\n", 
-            dt.tm_mday, dt.tm_mon+1, dt.tm_year+1900, dt.tm_hour, dt.tm_min, dt.tm_sec, 
+        printf("%.2d/%.2d/%.2d %.2d:%.2d:%.2d|%6s|%s|%3hhd|%s\n", 
+            da, mon, yr, hr, min, sec, 
             event, item, quantity, note);
         // printf("%jd\n", (intmax_t)unixTime); - UNIX TIME PRINT FOR TESTING
 
@@ -145,16 +186,38 @@ void packInventory(int argc, char *argv[])
 
     }
 
-    // headerLL test
+    // Demo Testing
     printf("Header Element:\n");
     printf("FileType: %s Version: %hhu Record Count: %hu Version Flag: %hhu\n", 
             hLL.header.fileType, hLL.header.version, hLL.header.recordCount, hLL.header.versionFlag);
 
     testPrintLL(hLL);
 
-    freeLL(&hLL);
+    // Write Binary
+    out = fopen(outputFile, "wb");
+    if (out == NULL)
+    {
+        fprintf(stderr,"Unable to open %s.", outputFile);
+        exit(1);
+    }
 
-    
+    writeHeader(out, hLL);
+
+    writeElements(out,hLL);
+
+    fclose(out);
+
+    outRead = fopen(outputFile, "rb");
+    if (outRead == NULL)
+    {
+        fprintf(stderr,"Unable to open %s.", outputFile);
+        exit(1);
+    }
+
+    testReadFromBinary(outRead);
+
+
+    freeLL(&hLL);
 
     fclose(src);
 
@@ -343,4 +406,154 @@ void freeLL(HeaderLL * hLL)
     }
 
     hLL->nextElement = NULL;
+}
+
+void testReadFromBinary(FILE * outRead)
+{
+    fseek(outRead, 0, SEEK_END);
+    long fileSize = ftell(outRead);
+    rewind(outRead);
+
+    char testByte;
+    size_t canRead = fread(&testByte, 1, 1, outRead);
+    rewind(outRead);
+
+    printf("DEBUG -> File size: %ld bytes | Can read: %zu (ferror: %d)\n", 
+       fileSize, canRead, ferror(outRead));
+
+    Header rH = {0};
+    fread(&rH.fileType, sizeof(char), 4, outRead);
+    fread(&rH.version, sizeof(unsigned char), 1, outRead);
+    fread(&rH.recordCount, sizeof(unsigned short int), 1, outRead);
+    fread(&rH.versionFlag, sizeof(char), 1, outRead);
+
+    rH.recordCount = (rH.recordCount >> 8) | (rH.recordCount << 8);
+
+    printf("Test Read From Binary:\n");
+    printf("FileType: %s Version: %hhu Record Count: %hu Version Flag: %hhu\n", 
+            rH.fileType, rH.version, rH.recordCount, rH.versionFlag);
+
+    
+    printf("Elements:\n");
+    for (int x = 0; x < rH.recordCount; x++)
+    {
+        ElementLL * element = malloc(sizeof(ElementLL));
+        if(element == NULL)
+        {
+            fprintf(stderr,"Failed to allocate memory for ElementLL");
+            exit(1);
+        }
+        
+        fread(&element->record.timestamp, sizeof(unsigned int),1,outRead);
+        fread(&element->record.even, sizeof(unsigned char),1,outRead);
+        fread(&element->record.quantity, sizeof(char),1,outRead);
+
+        fread(&element->SKULen, sizeof(char),1,outRead);
+        element->record.sku = malloc(sizeof(char) * (element->SKULen + 1)); 
+        fread(element->record.sku, sizeof(char),element->SKULen,outRead);
+        element->record.sku[(unsigned char)element->SKULen] = '\0';
+
+
+        fread(&element->NoteLen, sizeof(char),1,outRead);
+        element->record.note = malloc(sizeof(char) * (element->NoteLen + 1));
+        fread(element->record.note, sizeof(char),element->NoteLen,outRead);
+        element->record.note[(unsigned char)element->NoteLen] = '\0';
+
+        int c = x + 1;
+        printf("element: %2d timestamp: %u even: %u quantity: %2d S#: %d SKU: %s N#: %2d note: %s\n",
+                c, element->record.timestamp, element->record.even, element->record.quantity, 
+                element->SKULen,element->record.sku, element->NoteLen, element->record.note);
+
+        free(element->record.sku);
+        free(element->record.note);
+        free(element);
+
+        element = NULL;
+    }
+
+}
+
+void writeHeader(FILE * out, HeaderLL hLL)
+{
+    unsigned short int bitSwapRecordCount = (hLL.header.recordCount >> 8) | (hLL.header.recordCount << 8);
+
+    fwrite(&hLL.header.fileType, sizeof(char),4,out);
+    fwrite(&hLL.header.version, sizeof(unsigned char),1,out);  
+    fwrite(&bitSwapRecordCount, sizeof(unsigned short int),1,out);
+    fwrite(&hLL.header.versionFlag, sizeof(char),1,out);
+}
+
+void writeElements(FILE * out, HeaderLL hLL)
+{
+    ElementLL * element = hLL.nextElement;
+    if(element == NULL)
+    {
+        fprintf(stderr, "failed to assign element from header");
+        exit(1);
+    } 
+
+    /*
+    fwrite(&element->record.timestamp, sizeof(unsigned int),1,out);
+    fwrite(&element->record.even, sizeof(unsigned char),1,out);
+    fwrite(&element->record.quantity, sizeof(char),1,out);
+    fwrite(&element->SKULen, sizeof(char),1,out);
+    fwrite(&element->record.sku, sizeof(char),element->SKULen,out);
+    fwrite(&element->NoteLen, sizeof(char),1,out);
+    fwrite(&element->record.note, sizeof(char),element->NoteLen,out);
+    */
+
+    while(element != NULL)
+    {
+        fwrite(&element->record.timestamp, sizeof(unsigned int),1,out);
+        fwrite(&element->record.even, sizeof(unsigned char),1,out);
+        fwrite(&element->record.quantity, sizeof(char),1,out);
+        fwrite(&element->SKULen, sizeof(char),1,out);
+        fwrite(element->record.sku, sizeof(char),element->SKULen,out);
+        fwrite(&element->NoteLen, sizeof(char),1,out);
+        fwrite(element->record.note, sizeof(char),element->NoteLen,out);
+
+        element = element->nextElement;
+    }  
+}
+
+int isLeapYear(int year){
+  if (year % 400 == 0)
+    return 1;
+  else if ((year % 4 == 0) && (year % 100 != 0))
+    return 1;
+  
+  return 0;
+}
+
+int daysInMonth(int y, int m){
+  if ((m == 4)||(m == 6)||(m == 9)||(m == 11))
+    return 30;
+  else if ((m == 2) && isLeapYear(y))
+    return 29;
+  else if ((m == 2) && (!isLeapYear(y)))
+    return 28;
+  else
+    return 31;
+}
+
+int getUnixTime(int yr, int mon, int da, int hr, int min, int sec){
+
+  int totalDays=0, seconds=0;
+
+  //Calculate no. of seconds since 1970-01-01 00:00:00                                                              
+  for (int y = 1970; y < yr; y++){
+    if (isLeapYear(y))
+      seconds += 86400*366;
+    else
+      seconds += 86400*365;
+  }
+
+  totalDays = da-1;
+  
+  for (int m=1 ; m < mon ; m++)
+    totalDays += daysInMonth(yr, m);
+
+  seconds += totalDays*86400 + hr*3600 + min*60 + sec;
+
+  return seconds;
 }

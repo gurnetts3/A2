@@ -58,5 +58,16 @@ void testPrintLL(HeaderLL hLL);
 
 void freeLL(HeaderLL * hLL);
 
+void testReadFromBinary(FILE * outRead);
+
+void writeHeader(FILE * out, HeaderLL hLL);
+
+void writeElements(FILE * out, HeaderLL hLL);
+
+int getUnixTime(int yr, int mon, int da, int hr, int min, int sec);
+
+int daysInMonth(int y, int m);
+
+int isLeapYear(int year);
 
 #endif 
