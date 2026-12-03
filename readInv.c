@@ -44,10 +44,10 @@ int parse_read_opts(int argc, char *argv[], read_opt *options){
                 break;
 
             case 'e':
-                if (strcmp(optarg, "in") == 0) options->event = 0;
-                else if (strcmp(optarg, "out") == 0) options->event = 1;
-                else if (strcmp(optarg, "adj") == 0) options->event = 2;
-                else if (strcmp(optarg, "alert") == 0) options->event = 3;
+                if (strcmp(optarg, "IN") == 0) options->event = 0;
+                else if (strcmp(optarg, "OUT") == 0) options->event = 1;
+                else if (strcmp(optarg, "ADJ") == 0) options->event = 2;
+                else if (strcmp(optarg, "ALERT") == 0) options->event = 3;
                 else {
                     fprintf(stderr, "Invalid event type.\n");
                     return 1;
