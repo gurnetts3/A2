@@ -1,8 +1,8 @@
 /* packInv.c
  *
- * Author: <TODO: your name here>
- * Lab instructor: <TODO: Your lab instructor's name here>
- * Lecture instructor: <TODO: Your lecture instructor's name here>
+ * Author: Ben C.
+ * Lab instructor: Hanan S.
+ * Lecture instructor: Hana S.
  */
 
 #include <stdio.h>
@@ -26,10 +26,11 @@ void packInventory(int argc, char *argv[])
     int opt;
     char *inputFile = NULL;
     char *outputFile = NULL;
+    int sort_flag;
 
     optind = 1; 
 
-    while ((opt = getopt(argc, argv, "i:o:")) != -1) 
+    while ((opt = getopt(argc, argv, "i:o:s:")) != -1) 
     {
         switch (opt) 
         {
@@ -38,6 +39,13 @@ void packInventory(int argc, char *argv[])
                 break;
             case 'o':
                 outputFile = optarg;
+                break;
+            case 's':
+                if(strcmp(optarg, "0"))
+                {
+                    sort_flag = 0;
+                    printf("SORT FLAG: %d\n", sort_flag);
+                }
                 break;
             case '?':
                 break;
@@ -186,6 +194,12 @@ void packInventory(int argc, char *argv[])
 
     }
 
+    // sort
+    if (sort_flag == 0)
+    {
+        sortRecords(&hLL);
+    }
+
     // Demo Testing
     printf("Header Element:\n");
     printf("FileType: %s Version: %hhu Record Count: %hu Version Flag: %hhu\n", 
@@ -204,6 +218,8 @@ void packInventory(int argc, char *argv[])
     writeHeader(out, hLL);
 
     writeElements(out,hLL);
+
+
 
     fclose(out);
 
@@ -556,4 +572,61 @@ int getUnixTime(int yr, int mon, int da, int hr, int min, int sec){
   seconds += totalDays*86400 + hr*3600 + min*60 + sec;
 
   return seconds;
+}
+
+void sortRecords(HeaderLL * hLL)
+{
+    ElementLL *current = NULL, *next = NULL, *previous = NULL;
+
+    current = hLL->nextElement;
+
+    int repeat = 0;
+
+    // traverse the LL until no swaps are made
+    while (repeat == 0)
+    {
+        repeat = 1;
+
+        previous = NULL;
+        current = hLL->nextElement;
+
+        // begin the traversal through the LL
+        while (current != NULL && current->nextElement !=NULL)
+        {
+            next = current->nextElement;
+
+            // check if current is greater than next
+            if(current->record.timestamp > next->record.timestamp)
+            {
+                // check if the previous is the header or element
+                // then assign its next to next
+                if (previous == NULL)
+                {
+                    hLL->nextElement = next;
+                }
+                else
+                {
+                    previous->nextElement = next;
+                }
+
+                // currents nextElement is next, and next's nextElement is current
+                current->nextElement = next->nextElement;
+                next->nextElement = current;
+
+                // repoint previous to behind current
+                previous = next;
+
+                // indicate that a swap was made
+                repeat = 0;
+            }
+            // if not greater, then move the previous and current
+            else
+            {
+                previous = current;
+                current = current->nextElement;
+            }
+        }
+    }
+
+
 }

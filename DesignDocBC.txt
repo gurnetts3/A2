@@ -156,5 +156,21 @@ Issues List:
     and << 8. read's will have to accomodate for that. 
 3. Lines wrote to binary, hex values do not match space
   - starting with UNIX time. going to integrate supplied solution
+  - solution implimented but still does not match spec. will carry forward with these values
 4. Elements wrote to binary, sku and note produced artifacts
   - manually inserted teminating characters to the ends of sku and note
+  - changed the passing of SKU and note from the address the values themselves
+
+Deliverables for packInv set 5:
+
+- integrate functionality for the sort records flag
+- integrate functionality for the collapse events flag
+- integrate the functionality for the read and exit flag
+Plan:
+
+- make a helper function to traverse the LL and compare timestamp
+  - if currentLL > next, then swap. continue until next = NULL
+  - if a swap was made, repeat the traversal
+- will add a UNIX second value date to the ElementLL holding the record, but only parse in the day/month/year, and
+  set the hour/minute/second to 0
+  - if any date's match, compare the elements. if the event, review status, sku, and note match, then collapse
