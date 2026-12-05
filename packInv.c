@@ -26,7 +26,7 @@ void packInventory(int argc, char *argv[])
     int opt;
     char *inputFile = NULL;
     char *outputFile = NULL;
-    int sort_flag;
+    int sort_flag = 1;
 
     optind = 1; 
 
@@ -41,7 +41,7 @@ void packInventory(int argc, char *argv[])
                 outputFile = optarg;
                 break;
             case 's':
-                if(strcmp(optarg, "0"))
+                if(strcmp(optarg, "0") == 0)
                 {
                     sort_flag = 0;
                     printf("SORT FLAG: %d\n", sort_flag);

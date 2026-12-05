@@ -174,3 +174,7 @@ Plan:
 - will add a UNIX second value date to the ElementLL holding the record, but only parse in the day/month/year, and
   set the hour/minute/second to 0
   - if any date's match, compare the elements. if the event, review status, sku, and note match, then collapse
+
+Issues:
+1. cannot assign optarg to an int
+  - performed a strcmp to check if the 0 was passed instead
