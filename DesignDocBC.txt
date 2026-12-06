@@ -186,3 +186,5 @@ Issues:
   - faulty line after the check for prev position where assigning to prev = NULL;
 4. sale did not collapse all 3 lines
   - had a check condition that compared the entire event byte, leftover between work sessions.
+5. collapse and sort do not work together
+  - changed the getopt so they did not require arguments to raise

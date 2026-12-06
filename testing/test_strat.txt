@@ -4,4 +4,55 @@ nov 29
     - plan is to do error checking when merging with ben so i have a .bin file to test with.
 
 
+Dec 6
 
+PackInv:
+
+1. PackInv should not write a log file that does not have the correct header
+
+the header is in the specific format of "<datetime>|<event>|<item>|<quantity>|<note>". any
+deviation from this should fail the write and the function should abort
+
+2. if the date token is blank or is not the correct format, then the line should be skipped
+
+the date and time should be in the format "dd/mm/yy hh:mm:ss". any deviation from this should
+cause the function to skip the line and begin parsing the next line
+
+3. if the event token is blank or is not the correct format, then the line should be skipped
+
+the event token can only ever be "IN", "OUT", "ADJ", or "ALERT", with the option of having a
+"*" at the end to indicate it is under review. any deviation from this and the function should
+skip the line and begin parsing the next line
+
+4. if the item token is blank or is not the correct format, then the line should be skipped
+
+item is a string that begins with the characters "SKU", followed by 1-61 more characters. any
+deviation from this format the function should skip over this line and begin parsing the 
+next line
+
+5. if quantity token is blank or not the correct format, then the line should be skipped
+
+quantity can only be a value between -128 and 127, any deviation from this format the function 
+should skip this line and begin parsing the next line 
+
+6. if the note token is empty, then should be skipped
+
+note must have characters in its string or "-" to indicate that there is no note. any deviation
+from this format and the function should skip this line and begin parsing the next line
+
+7. when the -s flag is passed from command line, the LL should be sorted before writing to .bin
+
+the LL is sorted when the first element in the chain is the earliest date, which is the smallest 
+timestamp value. each element should have a smaller timestamp than the next element.
+
+8. when the -c flag is passed from command line, any repeat lines should be collapsed before writing
+
+if the evaluated record has the same date (dd/mm/yr only, not hrs/min/sec), event, review status, SKU,
+quantity and note, then the incoming record should instead update the current record to indicate that 
+there are multiple instances of that record occuring. the run length bit should be flipped, the note
+should have a value at the start of the string to indicate how many instances have been collapesed,
+and the note length should be adjusted to accomidate for the value in the note string. 
+
+9. -c and -s should both work when both are passed
+
+functionality of sorting and collapsing should not interfere with each others operations

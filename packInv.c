@@ -31,9 +31,13 @@ void packInventory(int argc, char *argv[])
     char *outputFile = NULL;
     int sort_flag = 1, collapse_flag = 1;
 
-    optind = 1; 
+    optind = 1;
 
-    while ((opt = getopt(argc, argv, "i:o:s:c:")) != -1) 
+    for (int i = 0; i < argc; i++) {
+    printf("argv[%d] = '%s'\n", i, argv[i]);
+}
+
+    while ((opt = getopt(argc, argv, "i:o:sc")) != -1) 
     {
         switch (opt) 
         {
@@ -44,17 +48,10 @@ void packInventory(int argc, char *argv[])
                 outputFile = optarg;
                 break;
             case 's':
-                if(strcmp(optarg, "0") == 0)
-                {
                     sort_flag = 0;
-                }
                 break;
             case 'c':
-                if(strcmp(optarg, "0") == 0)
-                {
-                    printf("COLLAPSE FLAG SET\n");
                     collapse_flag = 0;
-                }
                 break;
             case '?':
                 break;
@@ -64,6 +61,8 @@ void packInventory(int argc, char *argv[])
         }
     }
 
+    printf("DEBUG -> in: %s | out: %s | sort: %d | collapse: %d\n", 
+       inputFile, outputFile, sort_flag, collapse_flag);
     //check input file (required)
     if (inputFile == NULL) 
     {
@@ -191,11 +190,10 @@ void packInventory(int argc, char *argv[])
         // Increment count of records
         hLL.header.recordCount += 1;
 
-        // Test print
-        printf("%.2d/%.2d/%.2d %.2d:%.2d:%.2d|%6s|%s|%3hhd|%s\n", 
+        // Print the line as parsed
+        printf("%.2d/%.2d/%.2d %.2d:%.2d:%.2d|%-6s|%s|%-3hhd|%s\n", 
             da, mon, yr, hr, min, sec, 
             event, item, quantity, note);
-        // printf("%jd\n", (intmax_t)unixTime); - UNIX TIME PRINT FOR TESTING
 
         // Add to LL chain
         Record record = {unixTime, eventByte, quantity, item, note};
@@ -203,7 +201,6 @@ void packInventory(int argc, char *argv[])
 
         if (collapse_flag == 0)
         {
-            printf("CheckCollapse\n");
             check = checkCollapse(eLL, &hLL, eB);
 
             if (check == 1)
@@ -226,8 +223,8 @@ void packInventory(int argc, char *argv[])
     }
 
     // Demo Testing
-    printf("Header Element:\n");
-    printf("FileType: %s Version: %hhu Record Count: %hu Version Flag: %hhu\n", 
+    printf("\nRECORDS BEING WRITTEN:\n");
+    printf("\nFileType: %s Version: %hhu Record Count: %hu Version Flag: %hhu\n", 
             hLL.header.fileType, hLL.header.version, hLL.header.recordCount, hLL.header.versionFlag);
 
     testPrintLL(hLL);
@@ -421,13 +418,13 @@ void testPrintLL(HeaderLL hLL)
     ElementLL * next = hLL.nextElement;
     int c = 0;
 
-    printf("Elements:\n");
+    printf("\nELEMENTS:\n");
 
     while(next != NULL)
     {
         Record r = next->record;
         c++;
-        printf("element: %2d timestamp: %u event: %u quantity: %2d S#: %d SKU: %s N#: %2d note: %s\n",
+        printf("element: %-2d |timestamp: %u |event: %-u |quantity: %-2d |S#: %-d |SKU: %s |N#: %-2d |note: %s\n",
              c, r.timestamp, r.event, r.quantity, next->SKULen,r.sku, next->NoteLen, r.note);
         next = next->nextElement;
     }
@@ -459,9 +456,6 @@ void testReadFromBinary(FILE * outRead)
     size_t canRead = fread(&testByte, 1, 1, outRead);
     rewind(outRead);
 
-    printf("DEBUG -> File size: %ld bytes | Can read: %zu (ferror: %d)\n", 
-       fileSize, canRead, ferror(outRead));
-
     Header rH = {0};
     fread(&rH.fileType, sizeof(char), 4, outRead);
     fread(&rH.version, sizeof(unsigned char), 1, outRead);
@@ -470,12 +464,12 @@ void testReadFromBinary(FILE * outRead)
 
     rH.recordCount = (rH.recordCount >> 8) | (rH.recordCount << 8);
 
-    printf("Test Read From Binary:\n");
-    printf("FileType: %s Version: %hhu Record Count: %hu Version Flag: %hhu\n", 
+    printf("\n---- WRITTEN TO .BIN ----\n");
+    printf("\nFileType: %s Version: %hhu Record Count: %hu Version Flag: %hhu\n", 
             rH.fileType, rH.version, rH.recordCount, rH.versionFlag);
 
     
-    printf("Elements:\n");
+    printf("\nELEMENTS:\n");
     for (int x = 0; x < rH.recordCount; x++)
     {
         ElementLL * element = malloc(sizeof(ElementLL));
@@ -501,7 +495,7 @@ void testReadFromBinary(FILE * outRead)
         element->record.note[(unsigned char)element->NoteLen] = '\0';
 
         int c = x + 1;
-        printf("element: %2d timestamp: %u event: %u quantity: %2d S#: %d SKU: %s N#: %2d note: %s\n",
+        printf("element: %-2d |timestamp: %u |event: %-u |quantity: %-2d |S#: %-d |SKU: %s |N#: %-2d |note: %s\n",
                 c, element->record.timestamp, element->record.event, element->record.quantity, 
                 element->SKULen,element->record.sku, element->NoteLen, element->record.note);
 
@@ -532,16 +526,6 @@ void writeElements(FILE * out, HeaderLL hLL)
         fprintf(stderr, "failed to assign element from header");
         exit(1);
     } 
-
-    /*
-    fwrite(&element->record.timestamp, sizeof(unsigned int),1,out);
-    fwrite(&element->record.event, sizeof(unsigned char),1,out);
-    fwrite(&element->record.quantity, sizeof(char),1,out);
-    fwrite(&element->SKULen, sizeof(char),1,out);
-    fwrite(&element->record.sku, sizeof(char),element->SKULen,out);
-    fwrite(&element->NoteLen, sizeof(char),1,out);
-    fwrite(&element->record.note, sizeof(char),element->NoteLen,out);
-    */
 
     while(element != NULL)
     {
@@ -659,7 +643,6 @@ void sortRecords(HeaderLL * hLL)
 int checkCollapse(ElementLL eLL, HeaderLL * hLL, EventByte eB)
 {
     ElementLL *check = hLL->nextElement, *prev = NULL;
-    printf("In Function\n");
 
     // traverse LL
     while (check != NULL)
@@ -671,7 +654,6 @@ int checkCollapse(ElementLL eLL, HeaderLL * hLL, EventByte eB)
             && strcmp(check->record.sku, eLL.record.sku)==0
             && strstr(check->record.note, eLL.record.note) != NULL)
         {
-            printf("Condition Met\n");
             // change the event marker
             eB.runLM = 1;
             unsigned char newEventByte = (eB.eventType << 0) | (eB.flagFR) << 2 |
@@ -682,16 +664,11 @@ int checkCollapse(ElementLL eLL, HeaderLL * hLL, EventByte eB)
             eLL.numNotes = check->numNotes + 1;
             char num[20];
             sprintf(num, "%d", eLL.numNotes);
-            
             char newLen = strlen(num) + eLL.NoteLen;
 
             char newNote[newLen];
             strcpy(newNote, num);
-            printf("newNote cpy: %s\n", newNote);
             strcat(newNote, eLL.record.note);
-            printf("newNote cat: %s\n", newNote);
-
-            printf("Adjustments complete\n");
 
             // create new element to be copied over
             Record newRecord = {eLL.record.timestamp, newEventByte, eLL.record.quantity, 
@@ -714,22 +691,16 @@ int checkCollapse(ElementLL eLL, HeaderLL * hLL, EventByte eB)
             newELL->record.note = malloc(sizeof(char) * (newELL->NoteLen + 1));
             strcpy(newELL->record.note, aLL.record.note);
 
-            printf("newLL made\n");
-
             // place new pointer element in checks position
              if (prev == NULL)
                 {
                     hLL->nextElement = newELL;
-                    printf("header next set to newELL\n");
                 }
                 else
                 {
                     prev->nextElement = newELL;
-                    printf("prev next set newELL\n");
                 }
             newELL->nextElement = check->nextElement;
-
-            printf("newLL assigned\n");
 
             // free the previous element
             free(check->record.sku);
