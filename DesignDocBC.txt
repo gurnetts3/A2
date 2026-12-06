@@ -178,3 +178,11 @@ Plan:
 Issues:
 1. cannot assign optarg to an int
   - performed a strcmp to check if the 0 was passed instead
+2. (potential) attempting to edit the checked element and collapse it may overflow in
+   in the heap
+   - going to create a new LL element and link it into the checked elements position,
+     then free the checked element
+3. segfault when attempting to assign new element to chain
+  - faulty line after the check for prev position where assigning to prev = NULL;
+4. sale did not collapse all 3 lines
+  - had a check condition that compared the entire event byte, leftover between work sessions.

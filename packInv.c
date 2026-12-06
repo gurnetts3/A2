@@ -3,6 +3,9 @@
  * Author: Ben C.
  * Lab instructor: Hanan S.
  * Lecture instructor: Hana S.
+
+ acknowledgement: sprintf was researched from the following site:
+ https://www.tutorialspoint.com/c_standard_library/c_function_sprintf.htm
  */
 
 #include <stdio.h>
@@ -26,11 +29,11 @@ void packInventory(int argc, char *argv[])
     int opt;
     char *inputFile = NULL;
     char *outputFile = NULL;
-    int sort_flag = 1;
+    int sort_flag = 1, collapse_flag = 1;
 
     optind = 1; 
 
-    while ((opt = getopt(argc, argv, "i:o:s:")) != -1) 
+    while ((opt = getopt(argc, argv, "i:o:s:c:")) != -1) 
     {
         switch (opt) 
         {
@@ -44,7 +47,13 @@ void packInventory(int argc, char *argv[])
                 if(strcmp(optarg, "0") == 0)
                 {
                     sort_flag = 0;
-                    printf("SORT FLAG: %d\n", sort_flag);
+                }
+                break;
+            case 'c':
+                if(strcmp(optarg, "0") == 0)
+                {
+                    printf("COLLAPSE FLAG SET\n");
+                    collapse_flag = 0;
                 }
                 break;
             case '?':
@@ -115,7 +124,9 @@ void packInventory(int argc, char *argv[])
 
         //time_t unixTime = mktime(&dt);
         int unixTime = 0;
+        int date = 0;
         unixTime = getUnixTime(yr,mon,da,hr,min,sec);
+        date = getUnixTime(yr, mon, da, 0,0,0);
 
         // EVENT
         token = strtok(NULL, "|\n");
@@ -133,7 +144,7 @@ void packInventory(int argc, char *argv[])
         EventByte eB = {0};
         eB.eventType = assignEventType(event);
         eB.flagFR = assignFlagForReview(event);
-        eB.runLM = 0; // MUST CHANGE WHEN IMPLIMENTING -c
+        eB.runLM = 0;
         eB.reserved = 0x0;
 
         unsigned char eventByte = (eB.eventType << 0) | (eB.flagFR) << 2 |
@@ -188,9 +199,23 @@ void packInventory(int argc, char *argv[])
 
         // Add to LL chain
         Record record = {unixTime, eventByte, quantity, item, note};
-        ElementLL eLL = {record, iLen, nLen, NULL};
+        ElementLL eLL = {record, iLen, nLen, date, 1, NULL};
 
-        assignToLL(eLL, &hLL);
+        if (collapse_flag == 0)
+        {
+            printf("CheckCollapse\n");
+            check = checkCollapse(eLL, &hLL, eB);
+
+            if (check == 1)
+            {
+                assignToLL(eLL, &hLL);
+            }
+        }
+        else
+        {
+            assignToLL(eLL, &hLL);
+        }
+        
 
     }
 
@@ -629,4 +654,99 @@ void sortRecords(HeaderLL * hLL)
     }
 
 
+}
+
+int checkCollapse(ElementLL eLL, HeaderLL * hLL, EventByte eB)
+{
+    ElementLL *check = hLL->nextElement, *prev = NULL;
+    printf("In Function\n");
+
+    // traverse LL
+    while (check != NULL)
+    {
+        // update check if date matches
+        if (check->date == eLL.date && (check->record.event & 0x03) == eB.eventType 
+            && eB.flagFR == ((check->record.event >> 2) & 0x01)
+            && check->record.quantity == eLL.record.quantity
+            && strcmp(check->record.sku, eLL.record.sku)==0
+            && strstr(check->record.note, eLL.record.note) != NULL)
+        {
+            printf("Condition Met\n");
+            // change the event marker
+            eB.runLM = 1;
+            unsigned char newEventByte = (eB.eventType << 0) | (eB.flagFR) << 2 |
+                                     (eB.runLM) << 3 | (eB.reserved) << 4;
+
+
+            // update noteLen and note
+            eLL.numNotes = check->numNotes + 1;
+            char num[20];
+            sprintf(num, "%d", eLL.numNotes);
+            
+            char newLen = strlen(num) + eLL.NoteLen;
+
+            char newNote[newLen];
+            strcpy(newNote, num);
+            printf("newNote cpy: %s\n", newNote);
+            strcat(newNote, eLL.record.note);
+            printf("newNote cat: %s\n", newNote);
+
+            printf("Adjustments complete\n");
+
+            // create new element to be copied over
+            Record newRecord = {eLL.record.timestamp, newEventByte, eLL.record.quantity, 
+                                eLL.record.sku, newNote};
+            ElementLL aLL = {newRecord, eLL.SKULen, newLen, eLL.date, eLL.numNotes, NULL};
+
+            // repeat logic for adding to LL
+            ElementLL * newELL = malloc(sizeof(ElementLL));
+            if(newELL == NULL)
+            {
+                fprintf(stderr,"Failed to allocate memory for ElementLL");
+                exit(1);
+            }
+
+            * newELL = aLL;
+
+            newELL->record.sku = malloc(sizeof(char) * (newELL->SKULen + 1));
+            strcpy(newELL->record.sku, aLL.record.sku);
+
+            newELL->record.note = malloc(sizeof(char) * (newELL->NoteLen + 1));
+            strcpy(newELL->record.note, aLL.record.note);
+
+            printf("newLL made\n");
+
+            // place new pointer element in checks position
+             if (prev == NULL)
+                {
+                    hLL->nextElement = newELL;
+                    printf("header next set to newELL\n");
+                }
+                else
+                {
+                    prev->nextElement = newELL;
+                    printf("prev next set newELL\n");
+                }
+            newELL->nextElement = check->nextElement;
+
+            printf("newLL assigned\n");
+
+            // free the previous element
+            free(check->record.sku);
+            free(check->record.note);
+            free(check);
+
+            // deincrement the record count
+            hLL->header.recordCount -= 1;
+
+            return 0;
+        }
+        else
+        {
+            prev = check;
+            check = check->nextElement;
+        }
+    }
+
+    return 1;
 }

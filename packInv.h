@@ -21,6 +21,10 @@ typedef struct ElementLL{
     Record record;
     char SKULen;
     char NoteLen;
+
+    unsigned int date;
+    unsigned int numNotes;
+    
     struct ElementLL * nextElement;
 } ElementLL;
 
@@ -148,5 +152,14 @@ int isLeapYear(int year);
 // pre: LL contains elements to sort
 // post: LL is rearanged to ascending order by timestamp
 void sortRecords(HeaderLL * hLL);
+
+// purpose: check if an elementLL can be collapsed into an existing element in the LL
+// parameters: eLL (element being evaluated)
+//             hLL (pointer to the start of the LL)
+//             eB  (eventByte that will be modified and passed to element in LL)
+// return: 0 if a collapse was executed, 1 otherwise
+// pre: eLL and hLL exist
+// post: eLL info collapsed to existing element if abale
+int checkCollapse(ElementLL eLL, HeaderLL * hLL, EventByte eB);
 
 #endif 
