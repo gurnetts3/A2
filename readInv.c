@@ -57,7 +57,7 @@ int parse_read_opts(int argc, char *argv[], read_opt *options){
                 options->inputFile = optarg; 
                 break;
 
-            case 'o':
+            case 'o'://would print invalid option if user puts -o without a filename
                 options->outputFile = optarg;
                 break;
 
@@ -99,7 +99,7 @@ int parse_read_opts(int argc, char *argv[], read_opt *options){
 }
 
 //helper to check and read header
-int readHeader(FILE *fp, bin_header *header){
+int read_header(FILE *fp, bin_header *header){
 
     unsigned char temp_header_chars[HEADER_SIZE]; //unsigned char array(0-255) and doesnt end at \0
     size_t bytesRead = fread(temp_header_chars, 1, sizeof(temp_header_chars), fp); //read header into temp array(size_t is return for fread: number of bytes read)
@@ -193,8 +193,12 @@ int read_rec(FILE *fp, Record *record){
     record->sku = NULL; //free(NULL) is safe
     record->note = NULL;
     record->timestamp = 0;
+
+    //read 7 fixed bytes
+    fread(fixed_bytes, 1, 7, fp);
     record->event = fixed_bytes[4]; //event 
     record->quantity = (char)fixed_bytes[5]; //quantity
+
 
     //check event byte first to make sure reserved bits arent set
     if ((record->event & 0xF0) != 0){ //check: xxxx xxxx & 1111 0000 = xxxx 0000-> x should be 0
@@ -251,14 +255,14 @@ int read_note(FILE *fp, Record *record, int run_len){
 
     //check if run length is set which is first byte
     if (run_len == 1){
-    //if run length is set, note length must be 2-254 (first byte is run length, last byte is \0)
-      if (note_len < 2 || note_len > MAX_NOTE_LEN){
+    //if run length is set, note length must be 2-254 (first byte is run length)
+      if (note_len < 2 || note_len > MAX_NOTE_LEN + 1){//note length can be 255(note max is 254 + 1 for run length byte)
           fprintf(stderr, "Note length must be between 2-254 characters when run length is set.\n");
           free_rec_sku_note(record); //free sku and note if allocated
           return 1;
       }
     }
-    //if run length is not set, note length can be 0-254
+    //if run length is not set, note length can be 1-254(has to have at least a hyphen)
     else{
         if (note_len < 1 || note_len > MAX_NOTE_LEN){
             fprintf(stderr, "Note length must be between 1-254 characters.\n");
@@ -300,49 +304,19 @@ void readInventory(int argc, char *argv[]){
     }
 
     //call helper to check and read the header from the file
-    if (readHeader(fp, &header) != 0){
+    if (read_header(fp, &header) != 0){
         fclose(fp);
         exit(EXIT_FAILURE);
     }
     
     //call helper to load records. (position is past the header at this point[8bytes])
-    //records = load_recs(fp, header.rec_cnt);
+    records = load_recs(fp, header.rec_cnt);
     fclose(fp);
     if (records == NULL){
         exit(EXIT_FAILURE);
     }
 
-    //temporary test(DELETE)
-    //test_recs(records, header.rec_cnt);
-
     //call helper to free mem
-    //free_recs(records, header.rec_cnt);
+    free_recs(records, header.rec_cnt);
 
-}
-
-void test_recs(Record *records, unsigned int count){
-    unsigned int i;
-    Record r;
-
-    printf("Elements:\n");
-
-    for (i = 0; i < count; i++)
-    {
-        r = records[i];
-
-        //check run lenght marker is set
-        if (((r.event >> 3) & 1) == 1)
-        {
-            //collapsed: first note byte is run length
-            printf("element: %2u event: %u quantity: %2d S#: %d SKU: %s N#: %2d run: %d note: %s\n",
-                   i + 1, r.event, (signed char)r.quantity, (int)strlen(r.sku), r.sku,
-                   (int)strlen(r.note + 1), r.note[0], r.note + 1);
-        }
-        else
-        {
-            printf("element: %2u event: %u quantity: %2d S#: %d SKU: %s N#: %2d note: %s\n",
-                   i + 1, r.event, (signed char)r.quantity, (int)strlen(r.sku), r.sku,
-                   (int)strlen(r.note), r.note);
-        }
-    }
 }

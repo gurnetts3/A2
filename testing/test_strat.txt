@@ -4,4 +4,40 @@ nov 29
     - plan is to do error checking when merging with ben so i have a .bin file to test with.
 
 
+dec 4
+- packinv has been implemented ->.bin testing can begin
+- first test: parse the command line options
+    - just want to check that the struct was filled properly
+    - test that it stores valid inputs: 
+        -at least -i, all four(-i,-o,-e,-t), all 4 event types(IN, ADJ, ALERT, OUT)
+    - test that it doesnt store invalid inputs:
+        - already tested in main before read is called: unknown options, missing arguments(-i and -i: filename)
+        - t invalid N(anything over 65535 or under 1 should be rejected, even though 0 is default for all records, it shouldnt be typed)
+            further reasoning: atoi returns 0 if its not a number so -t abc or -t hello will be 0. So i decided it makes more sense to reject -t abc than to accpet -t 0.
+        - -e flag will reject lowercases(literally anything thats not IN, OUT, ADJ, ALERT)
+        - parse_read_opts returns 1 if something is rejected
+    
+dec 5
+- second test: testing the header
+    - write header tests to a test.bin file then open the file for reading and test read_header on it
+    - compare results and header struct values
+    - all tests passed so far, compiler gave a couple warnings but still compiled and everything is working as expected.
 
+- third test: test read_rec
+    - same format as testing the header we just write a record instead of a header
+    - couple more things to check: pasted my test to print all Record structs ina records array and call it to see if fields in the struct filled properly during tests
+    - check valid record from the spec
+    - check different valid flag and event bytes
+    - check valid collapsed record
+    - check to reject invalid records: reserved bits are set, sku length 0 or >64, uncollapsed record note length is 0 or 255, collapsed record note length is 1(NOTE: cant test
+        for collapsed record note too long since the max int for a one byte uint is 255 which is accepted).
+- ISSUE:
+    -the null terminator isnt included at the end of the note. the max note length is for if its collapsed or not. if its collapsed then the note can be 254 bytes +1 for
+        the run length. the note will always be maxed at 254 and is only 255 if its collapsed.
+    - compiled with no warnings and all tests passed
+
+- fourth test: test load_recs
+    - test if it can load a record into the array. 2 records would be a good test(check if it can load in order)
+    - test if it can resize 
+    - compiled with no warngins and all tests passed.
+    
