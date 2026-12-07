@@ -158,8 +158,6 @@ Record *load_recs(FILE *fp, unsigned int rec_cnt){
         //if array full, double capacity
         if (loaded == capacity){
             capacity = capacity * 2;
-            //TEST (DELETE)
-            printf("Growing array. was %u, now %u\n", capacity / 2, capacity);
 
             records = realloc(records, capacity * sizeof(Record));
             
@@ -176,8 +174,6 @@ Record *load_recs(FILE *fp, unsigned int rec_cnt){
             free_recs(records, loaded); //only free records that loaded
             return NULL;
         }
-        //TEST (DELETE)
-        printf("read record %u of %u. SKU %s. event byte %u\n", loaded + 1, rec_cnt, records[loaded].sku, records[loaded].event);
 
         loaded++;
     }
@@ -285,11 +281,170 @@ int read_note(FILE *fp, Record *record, int run_len){
     return 0;
 }
 
+//helper to find a sku in the totals array
+//returns the index of the sku or -1
+int find_sku(sku_total *totals, int sku_count, char *sku){
+    int i;
+    for (i = 0; i < sku_count; i++){
+        if (strcmp(totals[i].sku, sku) == 0){ //strcmp returns 0 if the strings are the same
+            return i;
+        }
+    }
+    return -1;
+}
+
+//helper to sum records and build array of totals for each sku
+sku_total *sum_recs(Record *records, unsigned int cnt, int event_type, top_report *count_report, int *num_skus){
+    sku_total *totals;
+    int capacity = INIT_SIZE;
+    int found;
+    int type;
+    long run;
+    long qty;
+    unsigned int i;
+
+    count_report->total = 0;
+    count_report->alerts = 0;
+    count_report->flagged = 0;
+
+    //initialize totals array
+    totals = malloc(capacity * sizeof(sku_total));
+    if (totals == NULL){
+        fprintf(stderr, "Couldn't allocate memory for totals.\n");
+        return NULL;
+    }
+
+    for (i = 0; i < cnt; i++){
+        //process each record
+        type = records[i].event & 3; //bits 0-1 of event byte
+
+        //-e:skip every record that isnt of chosen type
+        if (event_type != -1 && type != event_type){
+            continue;
+        }
+
+        //collapsed record(bit3), count is first byte of note
+        run = 1;
+        if(((records[i].event >> 3) & 1) == 1){ //check if bit3 is set
+            run = (unsigned char)records[i].note[0]; //count is first byte of note
+        }
+
+        //qty of one event * num of events
+        qty = (signed char)records[i].quantity * run;
+
+        count_report->total += run;
+        if (type == ALERT){
+            count_report->alerts += run;
+        }
+        if (((records[i].event >> 2) & 1) == 1){//check flagged bit(bit2)
+            count_report->flagged += run;
+        }
+        
+        //helper to find this sku in the totals or add it if its new
+        found = find_sku(totals, *num_skus, records[i].sku);
+        if (found == -1){
+            //sku not found, add it
+            if (*num_skus == capacity){ //array full
+                capacity *= 2; //resize the array
+                totals = realloc(totals, capacity * sizeof(sku_total));
+                if (totals == NULL){
+                    fprintf(stderr, "Couldn't allocate memory for totals.\n");
+                    exit(EXIT_FAILURE);
+                }
+            }
+            found = *num_skus;
+            totals[found].sku = records[i].sku; //points at the sku in records array
+            totals[found].net = 0;
+            totals[found].moved = 0;
+            *num_skus += 1;
+        }
+
+    }
+
+    //net stock: in+, out-, ad+/-    top items: in+, out+, adj+/-
+    //Note: alert has no quantity
+    if (type == IN || type == ADJ){ //adj(+(-qty)) is still subtracting
+        totals[found].net += qty;
+        totals[found].moved += qty;
+    }
+    else if (type == OUT){
+        totals[found].net -= qty;
+        totals[found].moved += qty; //+ for moved
+    }
+    return totals;
+
+}
+
+//helper for qsort: compares two sku_total structs by sku (alphabetical)
+//qsort hands us pointers to two array elements as void pointers, so we cast them to sku_total pointers
+int compare_sku(const void *a, const void *b){
+    const sku_total *first = a;
+    const sku_total *second = b;
+
+    return strcmp(first->sku, second->sku); //negative if first comes first, 0 if equal, positive if second comes first
+}
+
+//helper for qsort: compares two sku_total structs by moved total, biggest first
+//if two skus have the same total, alphabetical order decides
+int compare_moved(const void *a, const void *b){
+    const sku_total *first = a;
+    const sku_total *second = b;
+
+    if (first->moved > second->moved){
+        return -1; //first has moved more, so it goes first
+    }
+    if (first->moved < second->moved){
+        return 1;
+    }
+    return strcmp(first->sku, second->sku); //same total: alphabetical
+}
+
+//helper to sort the totals alphabetically by sku
+void sort_by_sku(sku_total *totals, int sku_count){
+    qsort(totals, sku_count, sizeof(sku_total), compare_sku);
+}
+
+//helper to sort the totals from the most moved to the least
+void sort_by_moved(sku_total *totals, int sku_count){
+    qsort(totals, sku_count, sizeof(sku_total), compare_moved);
+}
+
+//helper to print the report
+void print_report(FILE *out, top_report *counts, sku_total *totals, int sku_count, int top_n){
+    int i;
+    int limit;
+
+    fprintf(out, "Total events: %ld\n", counts->total);
+    fprintf(out, "Alerts: %ld\n", counts->alerts);
+    fprintf(out, "Flagged: %ld\n", counts->flagged);
+
+    fprintf(out, "Net stock:\n");
+    sort_by_sku(totals, sku_count);
+    for (i = 0; i < sku_count; i++){
+        fprintf(out, "%s %ld\n", totals[i].sku, totals[i].net);
+    }
+
+    fprintf(out, "Top items:\n");
+    sort_by_moved(totals, sku_count);
+    limit = sku_count; //-t 0 (not given) shows every sku
+    if (top_n > 0 && top_n < sku_count){
+        limit = top_n;
+    }
+    for (i = 0; i < limit; i++){
+        fprintf(out, "%s %ld\n", totals[i].sku, totals[i].moved);
+    }
+}
+
 void readInventory(int argc, char *argv[]){
     FILE *fp;
+    FILE *out;
+    char *out_name;
     bin_header header;;
     read_opt options;
     Record *records;
+    sku_total *totals;
+    top_report counts;
+    int sku_count;
 
     //call helper to read and check options from command line
     if (parse_read_opts(argc, argv, &options) != 0){
@@ -316,7 +471,26 @@ void readInventory(int argc, char *argv[]){
         exit(EXIT_FAILURE);
     }
 
-    //call helper to free mem
-    free_recs(records, header.rec_cnt);
+    //call helper to add everything in one pass(-e flag)
+    totals = sum_recs(records, header.rec_cnt, options.event, &counts, &sku_count);
 
+    //report defaults to report.log
+    out_name = options.outputFile;
+    if (out_name == NULL){
+        out_name = "report.log";
+    }
+    out = fopen(out_name, "w");
+    if (out == NULL){
+        fprintf(stderr, "Failed to open output file.\n");
+        free(totals);
+        free_recs(records, header.rec_cnt);
+        exit(EXIT_FAILURE);
+    }
+
+    print_report(out, &counts, totals, sku_count, options.topN);
+    fclose(out);
+
+    //call helper to free mem
+    free(totals);
+    free_recs(records, header.rec_cnt);
 }

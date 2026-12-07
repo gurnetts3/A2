@@ -28,7 +28,7 @@ void printUsage(void){
 int main(int argc, char *argv[]){
 	int opt;
     char *inputFile = NULL;
-    //char *outputFile = NULL;
+    char *outputFile = NULL;
     char *extension;
     int sort_flag = 0;
     int collapse_flag = 0;
@@ -41,9 +41,9 @@ int main(int argc, char *argv[]){
             case 'i':
                 inputFile = optarg;
                 break;
-            //case 'o':
-                //outputFile = optarg;
-                //break;
+            case 'o':
+                outputFile = optarg;
+                break;
             case 's':
                 sort_flag = 1;
                 break;

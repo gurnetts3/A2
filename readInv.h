@@ -28,6 +28,20 @@ typedef struct{
     int topN;         //-t, 0 for all records
 } read_opt;
 
+//struct for totals of one sku
+typedef struct{
+    char *sku; //pointer to SKU string inside records array
+    long net; //net stock, in+, out-, adj+/-
+    long moved; //top items total, in+, out+, adj+/-
+} sku_total;
+
+//struct for top of report
+typedef struct{
+    long total; //total events
+    long alerts; //ALERT evemnts
+    long flagged; //flagged events
+} top_report;
+
 //purpose: convert two bytes to a 16-bit unsigned integer (max 65535)
 //parameters: pointer to first byte of the two-byte value to convert
 //returns: the value of the 16bit int
@@ -82,6 +96,40 @@ int read_note(FILE *fp, Record *record, int run_len);
 //returns: none
 void readInventory(int argc, char *argv[]);
 
-void test_recs(Record *records, unsigned int count);
+//purpose: find a sku in the totals array
+//parameters: totals(array of sku_total structs), sku_count(how many are in it), sku(the sku to look for)
+//returns: index of the sku or -1 
+int find_sku(sku_total *totals, int sku_count, char *sku);
+
+//purpose: sum records and build array of totals for each sku
+//parameters: records(pointer to array of Record structs), cnt(number of records), event_type(event type to filter by), count_report(pointer to top_report struct), num_skus(pointer to integer for number of SKUs)
+//returns: pointer to array of sku_total structs or NULL if failed
+sku_total *sum_recs(Record *records, unsigned int cnt, int event_type, top_report *count_report, int *num_skus);
+
+//purpose: compare function for qsort, orders two sku_total structs alphabetically by sku
+//parameters: a, b(pointers to the two sku_total structs being compared)
+//returns: negative if a comes first, 0 if the skus are the same, positive if b comes first
+int compare_sku(const void *a, const void *b);
+
+//purpose: compare function for qsort, orders two sku_total structs by moved total, biggest first (ties alphabetical)
+//parameters: a, b(pointers to the two sku_total structs being compared)
+//returns: negative if a comes first, positive if b comes first
+int compare_moved(const void *a, const void *b);
+
+//purpose: sort the totals alphabetically by sku (uses qsort)
+//parameters: totals(array of sku_total structs), sku_count(how many are in it)
+//returns: none
+void sort_by_sku(sku_total *totals, int sku_count);
+
+//purpose: sort the totals from the most moved to the least moved (uses qsort)
+//parameters: totals(array of sku_total structs), sku_count(how many are in it)
+//returns: none
+void sort_by_moved(sku_total *totals, int sku_count);
+
+//purpose: print the report (counts, net stock, top items)
+//parameters: out(where to print), counts(report counts), totals(array of sku_total structs),
+//            sku_count(how many are in it), top_n(-t value, 0 for all)
+//returns: none
+void print_report(FILE *out, top_report *counts, sku_total *totals, int sku_count, int top_n);
 
 #endif 

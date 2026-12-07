@@ -78,3 +78,18 @@ no more errors or warnings.
 - test read_rec
 - test load_records
 - tests passed with no warnings
+
+fourth goal: sorting
+- go through records and add everything
+ISSUE: was overthinking, we do need the -o in main, it wont recognize it if the user enters -o so uncomment it.
+- make helper to go through records and build a total for each sku stored in an array
+    - sku_total is struct to hold values associated with that sku
+    - top_report is struct to hold counts at top of report
+emailed and she said nothing prints to the screen so its beingmade to default to report.log 
+-use qsort helper to compare sku_total structs by sku
+-use qsort helper to compare sku_total structs by moved total, biggest first(skus have same total->alphabetical order)
+-use qsort helper to sort skus alphabetically
+-use qsort helper to sort totals by moved(most->least)
+-helper to print final report
+
+no time for testing hope it workds
