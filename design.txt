@@ -278,3 +278,6 @@ emailed and she said nothing prints to the screen so its beingmade to default to
 -helper to print final report
 
 no time for testing hope it workds
+
+merged bens branch and everything compiled with the only warning being the -o flag in main.
+manually adding bens packtests to test in makefile so it compiles 
