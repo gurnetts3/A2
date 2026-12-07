@@ -25,7 +25,7 @@ clean:
 	rm -f *.o main a.out *.bin testRead test.bin *TEST.txt
 
 packInvTest1: testing/packInvTest1.log testing/packInvTest1Correct.txt
-	./main -i testing/packInvTest1.log -o packInvTest1.bin > packInvTest1TEST.txt
+	-./main -i testing/packInvTest1.log -o packInvTest1.bin > packInvTest1TEST.txt
 
 packInvTest1Diff: packInvTest1TEST.txt testing/packInvTest1Correct.txt
 	diff packInvTest1TEST.txt testing/packInvTest1Correct.txt
@@ -66,17 +66,17 @@ packInvTest8: testing/packInvTest8.log testing/packInvTest8Correct.txt
 	diff packInvTest8TEST.txt testing/packInvTest8Correct.txt
 
 
-packInvTest9: logSample.log testing/packInvTest9Correct.txt
-	./main -i logSample.log -o packInvTest9.bin -c -s
-	./main -i logSample.log -o packInvTest9.bin -c -s > packInvTest9TEST.txt
+packInvTest9: testing/logSample.log testing/packInvTest9Correct.txt
+	./main -i testing/logSample.log -o packInvTest9.bin -c -s
+	./main -i testing/logSample.log -o packInvTest9.bin -c -s > packInvTest9TEST.txt
 	diff packInvTest9TEST.txt testing/packInvTest9Correct.txt
 
 packInvTestPRE: testing/packInvTest7.log
 	./main -i testing/packInvTest7.log -o packInvTest7.bin -c
 	./main -i testing/packInvTest7.log -o packInvTest7.bin -c > testing/packInvTest7Correct.txt
 
-packInvTestPRE9: logSample.log
-	./main -i logSample.log -o packInvTest9.bin -c -s
-	./main -i logSample.log -o packInvTest9.bin -c -s> testing/packInvTest9Correct.txt
+packInvTestPRE9: testing/logSample.log
+	./main -i testing/logSample.log -o packInvTest9.bin -c -s
+	./main -i testing/logSample.log -o packInvTest9.bin -c -s> testing/packInvTest9Correct.txt
 
 
