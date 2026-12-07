@@ -1,0 +1,8 @@
+<datetime>|<event>|<item>|<quantity>|<note>
+11/11/26 22:14:07|OUT|SKU2003| |sale
+11/11/26 22:14:15|ALERT|SKU2003|-150|sale
+11/11/26 22:14:22|ALERT|SKU2003|200|sale
+11/11/26 22:14:02|OUT|SKU2003|abc|sale
+11/11/26 21:58:21|OUT*|SKU1008|-128|sale
+11/11/26 21:47:15|ADJ|SKU1011|127|shrinkage
+08/11/26 13:52:33|IN|SKU2019|0|delivery from warehouse

@@ -1,0 +1,8 @@
+<datetime>|<event>|<item>|<quantity>|<note>
+11/11/11 11:11:11|OUT|SKU2003|5|seventh
+11/11/11 11:11:00|OUT|SKU2003|5|six
+11/11/11 11:00:11|OUT|SKU2003|5|fifth
+11/11/11 00:11:11|OUT|SKU2003|5|fourth
+10/11/11 11:11:11|OUT|SKU2003|5|third
+11/10/11 11:11:11|OUT|SKU2003|5|second
+11/11/10 11:11:11|OUT|SKU2003|5|first

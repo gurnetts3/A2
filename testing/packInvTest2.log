@@ -1,0 +1,10 @@
+<datetime>|<event>|<item>|<quantity>|<note>
+11/11/26 22:14:07|OUT|SKU2003|5|valid
+11//26 :14:|OUT|SKU2003|5|invalid
+/11/ 22::22|OUT|SKU2003|5|invalid
+11/11/26 25:14:02|OUT|SKU2003|3|invalid
+11/11/26 21:-51:21|OUT*|SKU1008|4|invalid
+11/11/26 21:47:60|ADJ|SKU1011|-2|invalid
+08/11/2026 13:52:33|IN|SKU2019|48|invalid
+08/13/26 13:32:08|OUT|SKU1014|2|invalid
+353/11/26 20:52:11|OUT|SKU2002|4|invalid

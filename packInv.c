@@ -1,8 +1,11 @@
 /* packInv.c
  *
- * Author: <TODO: your name here>
- * Lab instructor: <TODO: Your lab instructor's name here>
- * Lecture instructor: <TODO: Your lecture instructor's name here>
+ * Author: Ben C.
+ * Lab instructor: Hanan S.
+ * Lecture instructor: Hana S.
+
+ acknowledgement: sprintf was researched from the following site:
+ https://www.tutorialspoint.com/c_standard_library/c_function_sprintf.htm
  */
 
 #include <stdio.h>
@@ -26,10 +29,11 @@ void packInventory(int argc, char *argv[])
     int opt;
     char *inputFile = NULL;
     char *outputFile = NULL;
+    int sort_flag = 1, collapse_flag = 1;
 
-    optind = 1; 
+    optind = 1;
 
-    while ((opt = getopt(argc, argv, "i:o:")) != -1) 
+    while ((opt = getopt(argc, argv, "i:o:sc")) != -1) 
     {
         switch (opt) 
         {
@@ -38,6 +42,12 @@ void packInventory(int argc, char *argv[])
                 break;
             case 'o':
                 outputFile = optarg;
+                break;
+            case 's':
+                    sort_flag = 0;
+                break;
+            case 'c':
+                    collapse_flag = 0;
                 break;
             case '?':
                 break;
@@ -98,16 +108,13 @@ void packInventory(int argc, char *argv[])
 
         int yr, mon, da, hr, min, sec;
 
-        //struct tm dt = {0};
         sscanf(token,"%d/%d/%d %d:%d:%d\n", &da, &mon, &yr, &hr, &min, &sec);
 
-        //dt.tm_mon -=1;
-        //dt.tm_year-=1900;
-        //dt.tm_isdst = -1;
-
-        //time_t unixTime = mktime(&dt);
-        int unixTime = 0;
+        yr += 2000;
+        unsigned int unixTime = 0;
+        unsigned int date = 0;
         unixTime = getUnixTime(yr,mon,da,hr,min,sec);
+        date = getUnixTime(yr, mon, da, 0,0,0);
 
         // EVENT
         token = strtok(NULL, "|\n");
@@ -125,7 +132,7 @@ void packInventory(int argc, char *argv[])
         EventByte eB = {0};
         eB.eventType = assignEventType(event);
         eB.flagFR = assignFlagForReview(event);
-        eB.runLM = 0; // MUST CHANGE WHEN IMPLIMENTING -c
+        eB.runLM = 0;
         eB.reserved = 0x0;
 
         unsigned char eventByte = (eB.eventType << 0) | (eB.flagFR) << 2 |
@@ -158,6 +165,10 @@ void packInventory(int argc, char *argv[])
 
         //NOTE
         token = strtok(NULL, "|\n");
+        if (token == NULL)
+        {
+            continue;
+        }
         check = checkNote(token);
 
         if (check == 1)
@@ -172,23 +183,41 @@ void packInventory(int argc, char *argv[])
         // Increment count of records
         hLL.header.recordCount += 1;
 
-        // Test print
-        printf("%.2d/%.2d/%.2d %.2d:%.2d:%.2d|%6s|%s|%3hhd|%s\n", 
+        // Print the line as parsed
+        printf("%.2d/%.2d/%.2d %.2d:%.2d:%.2d|%-6s|%s|%-3hhd|%s\n", 
             da, mon, yr, hr, min, sec, 
             event, item, quantity, note);
-        // printf("%jd\n", (intmax_t)unixTime); - UNIX TIME PRINT FOR TESTING
 
         // Add to LL chain
         Record record = {unixTime, eventByte, quantity, item, note};
-        ElementLL eLL = {record, iLen, nLen, NULL};
+        ElementLL eLL = {record, iLen, nLen, date, 1, NULL};
 
-        assignToLL(eLL, &hLL);
+        if (collapse_flag == 0)
+        {
+            check = checkCollapse(eLL, &hLL, eB);
+
+            if (check == 1)
+            {
+                assignToLL(eLL, &hLL);
+            }
+        }
+        else
+        {
+            assignToLL(eLL, &hLL);
+        }
+        
 
     }
 
+    // sort
+    if (sort_flag == 0)
+    {
+        sortRecords(&hLL);
+    }
+
     // Demo Testing
-    printf("Header Element:\n");
-    printf("FileType: %s Version: %hhu Record Count: %hu Version Flag: %hhu\n", 
+    printf("\nRECORDS BEING WRITTEN:\n");
+    printf("\nFileType: %s Version: %hhu Record Count: %hu Version Flag: %hhu\n", 
             hLL.header.fileType, hLL.header.version, hLL.header.recordCount, hLL.header.versionFlag);
 
     testPrintLL(hLL);
@@ -204,6 +233,8 @@ void packInventory(int argc, char *argv[])
     writeHeader(out, hLL);
 
     writeElements(out,hLL);
+
+
 
     fclose(out);
 
@@ -241,6 +272,12 @@ int checkDayTime(char * line)
     int mday, mon, year, hour, min, sec;
     if(sscanf(line,"%d/%d/%d %d:%d:%d\n", &mday, &mon, &year, &hour, &min, &sec) == 6)
     {
+        if (mday < 1 || mday > 31 || mon < 1 || mon > 12 || year < 0 || year > 99 || hour < 0 || hour > 23 ||
+            min < 0 || min > 59 || sec < 0 || sec > 59)
+        {
+            return 1;
+        }
+
         return 0;
     }
     else
@@ -266,6 +303,14 @@ int checkSKU(char * line)
 {
     if (strlen(line) <= MAX_SKU_LEN && strstr(line, "SKU") != NULL)
     {
+        char check[4];
+        strncpy (check, line, 3);
+        check[3] = '\0';
+        if (strcmp(check, "SKU") != 0)
+        {
+            return 1;
+        }
+
         return 0;
     }
     else
@@ -276,8 +321,17 @@ int checkSKU(char * line)
 
 int checkQuantity(char * line)
 {
-    signed int test;
-    sscanf(line, "%d", &test);
+    if (line[0] == '\n')
+    {
+        return 1;
+    }
+
+    int test;
+    if (sscanf(line, "%d", &test) != 1)
+    {
+        return 1;
+    }
+
 
     if (test >= MIN_QUANTITY && test <= MAX_QUANTITY)
     {
@@ -380,13 +434,13 @@ void testPrintLL(HeaderLL hLL)
     ElementLL * next = hLL.nextElement;
     int c = 0;
 
-    printf("Elements:\n");
+    printf("\nELEMENTS:\n");
 
     while(next != NULL)
     {
         Record r = next->record;
         c++;
-        printf("element: %2d timestamp: %u event: %u quantity: %2d S#: %d SKU: %s N#: %2d note: %s\n",
+        printf("element: %-2d |timestamp: %u |event: %-u |quantity: %-2d |S#: %-d |SKU: %s |N#: %-2d |note: %s\n",
              c, r.timestamp, r.event, r.quantity, next->SKULen,r.sku, next->NoteLen, r.note);
         next = next->nextElement;
     }
@@ -411,15 +465,12 @@ void freeLL(HeaderLL * hLL)
 void testReadFromBinary(FILE * outRead)
 {
     fseek(outRead, 0, SEEK_END);
-    long fileSize = ftell(outRead);
+    //long fileSize = ftell(outRead);
     rewind(outRead);
 
-    char testByte;
-    size_t canRead = fread(&testByte, 1, 1, outRead);
-    rewind(outRead);
-
-    printf("DEBUG -> File size: %ld bytes | Can read: %zu (ferror: %d)\n", 
-       fileSize, canRead, ferror(outRead));
+    //char testByte;
+    //size_t canRead = fread(&testByte, 1, 1, outRead);
+    //rewind(outRead);
 
     Header rH = {0};
     fread(&rH.fileType, sizeof(char), 4, outRead);
@@ -429,12 +480,12 @@ void testReadFromBinary(FILE * outRead)
 
     rH.recordCount = (rH.recordCount >> 8) | (rH.recordCount << 8);
 
-    printf("Test Read From Binary:\n");
-    printf("FileType: %s Version: %hhu Record Count: %hu Version Flag: %hhu\n", 
+    printf("\n---- WRITTEN TO .BIN ----\n");
+    printf("\nFileType: %s Version: %hhu Record Count: %hu Version Flag: %hhu\n", 
             rH.fileType, rH.version, rH.recordCount, rH.versionFlag);
 
     
-    printf("Elements:\n");
+    printf("\nELEMENTS:\n");
     for (int x = 0; x < rH.recordCount; x++)
     {
         ElementLL * element = malloc(sizeof(ElementLL));
@@ -460,7 +511,7 @@ void testReadFromBinary(FILE * outRead)
         element->record.note[(unsigned char)element->NoteLen] = '\0';
 
         int c = x + 1;
-        printf("element: %2d timestamp: %u event: %u quantity: %2d S#: %d SKU: %s N#: %2d note: %s\n",
+        printf("element: %-2d |timestamp: %u |event: %-u |quantity: %-2d |S#: %-d |SKU: %s |N#: %-2d |note: %s\n",
                 c, element->record.timestamp, element->record.event, element->record.quantity, 
                 element->SKULen,element->record.sku, element->NoteLen, element->record.note);
 
@@ -491,16 +542,6 @@ void writeElements(FILE * out, HeaderLL hLL)
         fprintf(stderr, "failed to assign element from header");
         exit(1);
     } 
-
-    /*
-    fwrite(&element->record.timestamp, sizeof(unsigned int),1,out);
-    fwrite(&element->record.event, sizeof(unsigned char),1,out);
-    fwrite(&element->record.quantity, sizeof(char),1,out);
-    fwrite(&element->SKULen, sizeof(char),1,out);
-    fwrite(&element->record.sku, sizeof(char),element->SKULen,out);
-    fwrite(&element->NoteLen, sizeof(char),1,out);
-    fwrite(&element->record.note, sizeof(char),element->NoteLen,out);
-    */
 
     while(element != NULL)
     {
@@ -556,4 +597,141 @@ int getUnixTime(int yr, int mon, int da, int hr, int min, int sec){
   seconds += totalDays*86400 + hr*3600 + min*60 + sec;
 
   return seconds;
+}
+
+void sortRecords(HeaderLL * hLL)
+{
+    ElementLL *current = NULL, *next = NULL, *previous = NULL;
+
+    current = hLL->nextElement;
+
+    int repeat = 0;
+
+    // traverse the LL until no swaps are made
+    while (repeat == 0)
+    {
+        repeat = 1;
+
+        previous = NULL;
+        current = hLL->nextElement;
+
+        // begin the traversal through the LL
+        while (current != NULL && current->nextElement !=NULL)
+        {
+            next = current->nextElement;
+
+            // check if current is greater than next
+            if(current->record.timestamp > next->record.timestamp)
+            {
+                // check if the previous is the header or element
+                // then assign its next to next
+                if (previous == NULL)
+                {
+                    hLL->nextElement = next;
+                }
+                else
+                {
+                    previous->nextElement = next;
+                }
+
+                // currents nextElement is next, and next's nextElement is current
+                current->nextElement = next->nextElement;
+                next->nextElement = current;
+
+                // repoint previous to behind current
+                previous = next;
+
+                // indicate that a swap was made
+                repeat = 0;
+            }
+            // if not greater, then move the previous and current
+            else
+            {
+                previous = current;
+                current = current->nextElement;
+            }
+        }
+    }
+}
+
+int checkCollapse(ElementLL eLL, HeaderLL * hLL, EventByte eB)
+{
+    ElementLL *check = hLL->nextElement, *prev = NULL;
+
+    // traverse LL
+    while (check != NULL)
+    {
+        // update check if date matches
+        if (check->date == eLL.date && (check->record.event & 0x03) == eB.eventType 
+            && eB.flagFR == ((check->record.event >> 2) & 0x01)
+            && check->record.quantity == eLL.record.quantity
+            && strcmp(check->record.sku, eLL.record.sku)==0
+            && strstr(check->record.note, eLL.record.note) != NULL)
+        {
+            // change the event marker
+            eB.runLM = 1;
+            unsigned char newEventByte = (eB.eventType << 0) | (eB.flagFR) << 2 |
+                                     (eB.runLM) << 3 | (eB.reserved) << 4;
+
+
+            // update noteLen and note
+            eLL.numNotes = check->numNotes + 1;
+            char num[20];
+            sprintf(num, "%d", eLL.numNotes);
+            char newLen = strlen(num) + eLL.NoteLen;
+
+            char newNote[newLen];
+            strcpy(newNote, num);
+            strcat(newNote, eLL.record.note);
+
+            // create new element to be copied over
+            Record newRecord = {eLL.record.timestamp, newEventByte, eLL.record.quantity, 
+                                eLL.record.sku, newNote};
+            ElementLL aLL = {newRecord, eLL.SKULen, newLen, eLL.date, eLL.numNotes, NULL};
+
+            // repeat logic for adding to LL
+            ElementLL * newELL = malloc(sizeof(ElementLL));
+            if(newELL == NULL)
+            {
+                fprintf(stderr,"Failed to allocate memory for ElementLL");
+                exit(1);
+            }
+
+            * newELL = aLL;
+
+            newELL->record.sku = malloc(sizeof(char) * (newELL->SKULen + 1));
+            strcpy(newELL->record.sku, aLL.record.sku);
+
+            newELL->record.note = malloc(sizeof(char) * (newELL->NoteLen + 1));
+            strcpy(newELL->record.note, aLL.record.note);
+
+            // place new pointer element in checks position
+             if (prev == NULL)
+                {
+                    hLL->nextElement = newELL;
+                }
+                else
+                {
+                    prev->nextElement = newELL;
+                }
+            newELL->nextElement = check->nextElement;
+
+            // free the previous element
+            free(check->record.sku);
+            free(check->record.note);
+            free(check);
+
+            // deincrement the record count
+            hLL->header.recordCount -= 1;
+
+            return 0;
+        }
+        else
+        {
+            prev = check;
+            check = check->nextElement;
+        }
+    }
+
+    return 1;
 }

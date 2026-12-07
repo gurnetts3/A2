@@ -4,6 +4,164 @@ nov 29
     - plan is to do error checking when merging with ben so i have a .bin file to test with.
 
 
+Dec 6
+
+PackInv:
+
+1. PackInv should not write a log file that does not have the correct header
+
+RUN "make packInvTest1" then "make packInvTest1Diff"
+
+the header is in the specific format of "<datetime>|<event>|<item>|<quantity>|<note>". any
+deviation from this should fail the write and the function should abort
+
+- test will pass a .log file with only spaces between the header elements causing the function to not continue
+- other tests will have valid input, and since the requireed format is strictly one passable condition, will 
+  prove that the error check for the header is valid
+
+
+2. if the date token is blank or is not the correct format, then the line should be skipped
+
+RUN "make packInvTest2"
+
+the date and time should be in the format "dd/mm/yy hh:mm:ss". any deviation from this should
+cause the function to skip the line and begin parsing the next line
+
+- will pass a .log file with 7 lines
+- first line will be the only valid line
+- second line will have elements missing for mon, hrs, seconds
+- third line will have elements missing for day, year, and min
+- fourth line will have hr = 25
+- fith line will have min = -51
+- sixth line will have seconds = 60
+- seventh line will have year = 2026
+- eighth line will have month = 13
+- ninth line will have dayt = 353
+- all lines except the first should fail, so only 1 line will be written to .bin
+
+
+3. if the event token is blank or is not the correct format, then the line should be skipped
+
+RUN "packInvTest3"
+
+the event token can only ever be "IN", "OUT", "ADJ", or "ALERT", with the option of having a
+"*" at the end to indicate it is under review. any deviation from this and the function should
+skip the line and begin parsing the next line
+
+- pass a log with 13 lines 
+- first 4 will be valid lines for IN OUT ADJ and ALERT
+- line 5 will have a contain a new event, "UNKN" - skips
+- line 6 will have valid event IN  with "+" appended - skips
+- line 7 will have valid event OUT but with the "*" at the start - skips
+- line 8 will be blank - skips
+- lines 9-12 will have valid events all with a "*" at the end
+- line 13 will have "adj" - skips
+- 8 lines should be successfully written to .bin and the rest skipped
+
+
+4. if the item token is blank or is not the correct format, then the line should be skipped
+
+RUN "packInvTest4"
+
+item is a string that begins with the characters "SKU", followed by 1-61 more characters. any
+deviation from this format the function should skip over this line and begin parsing the 
+next line
+
+- pass a log file with 5 lines
+- first line will be a valid entry "SKU 2003"
+- second line will be blank - skips
+- third line will not have SKU in the entry - skips
+- fourth line will have SKU occur at the end of the entry - skips
+- fith line will have "sku" at the start - skips
+- only one line will be successfully written to .bin
+
+
+5. if quantity token is blank or not the correct format, then the line should be skipped
+
+RUN "packInvTest5"
+
+quantity can only be a value between -128 and 127, any deviation from this format the function 
+should skip this line and begin parsing the next line 
+
+- pass a log with 7 lines 
+- first line will be empty - skips
+- second line will be -150 - skips
+- third line will be 200 - skips
+- fourth line will be "abc" - skips
+- fith line will be -128
+- sixth line will be 127
+- seventh line will be 0
+- 3 lines will be written to .bin
+
+
+6. if the note token is empty, then should be skipped
+
+RUN "packInvTest6"
+
+note must have characters in its string or "-" to indicate that there is no note, and the note cannot
+exceed 254 bytes. any deviation from this format and the function should skip this line and begin 
+parsing the next line
+
+- pass a log with 4 lines
+- first line will have "passes"
+- second line will have "-"
+- third line will be blank - skips
+- fourth line will be 
+  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+   aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+   aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+   aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+   aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+   aaaaaaaaaaaaaaa" - skips
+- only the first 2 lines will be written to .bin
+
+7. when the -s flag is passed from command line, the LL should be sorted before writing to .bin
+
+RUN "packInvTest7"
+
+the LL is sorted when the first element in the chain is the earliest date, which is the smallest 
+timestamp value. each element should have a smaller timestamp than the next element.
+
+- pass a log with 6 lines
+- first   date will be 11/11/11 11:11:11 - seventh
+  second  date will be 11/11/11 11:11:00 - sixth
+  third   date will be 11/11/11 11:00:11 - fith
+  fourth  date will be 11/11/11 00:11:11 - fourth
+  fith    date will be 10/11/11 11:11:11 - third
+  sixth   date will be 11/10/11 11:11:11 - second
+  seventh date will be 11/11/10 11:11:11 - first
+
+- expected output is that the order in which the records are written is revesed
+
+
+8. when the -c flag is passed from command line, any repeat lines should be collapsed before writing
+
+RUN "packInvTest8"
+
+if the evaluated record has the same date (dd/mm/yr only, not hrs/min/sec), event, review status, SKU,
+quantity and note, then the incoming record should instead update the current record to indicate that 
+there are multiple instances of that record occuring. the run length bit should be flipped, the note
+should have a value at the start of the string to indicate how many instances have been collapesed,
+and the note length should be adjusted to accomidate for the value in the note string. 
+
+- pass a log with 9 lines 
+- lines 1,2,8 will collapse
+- lines lines 3 and 5 will collapse
+- line 4 will have a mismatched event flag for review tag with 1,2,8 and will not collapse
+- line 6 will have a wrong date but same seconds with 3,5 and not collapse
+- line 7 will have a mismatched quantity with 1,2,8 and not collapse
+- line 9 will have the same parameters as 3,5 but the sku of 1,2,8 and will not collapse
+- line 10 will have a mismatched note for 3,5 and not collapse
+
+
+9. -c and -s should both work when both are passed
+
+RUN "packInvTest9"
+
+functionality of sorting and collapsing should not interfere with each others operations
+
+- pass the logSample.log
+- output will be the log reversed with 12 entries, the final one reading as "3sale" in the note
 dec 4
 - packinv has been implemented ->.bin testing can begin
 - first test: parse the command line options

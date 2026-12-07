@@ -1,0 +1,38 @@
+-----PACK INVENTORY-----
+<datetime>|<event>|<item>|<quantity>|<note>
+11/11/2026 22:14:07|IN    |SKU2003|5  |sale
+11/11/2026 22:14:15|OUT   |SKU2003|5  |sale
+11/11/2026 22:14:22|ADJ   |SKU2003|5  |sale
+11/11/2026 22:14:02|ALERT |SKU2003|3  |sale
+08/11/2026 13:11:47|IN*   |SKU2005|3  |sale
+07/11/2026 22:12:33|OUT*  |SKU1012|3  |sale
+07/11/2026 21:52:11|ADJ*  |SKU1012|2  |sale
+07/11/2026 21:32:44|ALERT*|SKU2018|-3 |damaged in transit
+
+RECORDS BEING WRITTEN:
+
+FileType: INVP Version: 1 Record Count: 8 Version Flag: 0
+
+ELEMENTS:
+element: 1  |timestamp: 1794435247 |event: 0 |quantity: 5  |S#: 7 |SKU: SKU2003 |N#: 4  |note: sale
+element: 2  |timestamp: 1794435255 |event: 1 |quantity: 5  |S#: 7 |SKU: SKU2003 |N#: 4  |note: sale
+element: 3  |timestamp: 1794435262 |event: 2 |quantity: 5  |S#: 7 |SKU: SKU2003 |N#: 4  |note: sale
+element: 4  |timestamp: 1794435242 |event: 3 |quantity: 3  |S#: 7 |SKU: SKU2003 |N#: 4  |note: sale
+element: 5  |timestamp: 1794143507 |event: 4 |quantity: 3  |S#: 7 |SKU: SKU2005 |N#: 4  |note: sale
+element: 6  |timestamp: 1794089553 |event: 5 |quantity: 3  |S#: 7 |SKU: SKU1012 |N#: 4  |note: sale
+element: 7  |timestamp: 1794088331 |event: 6 |quantity: 2  |S#: 7 |SKU: SKU1012 |N#: 4  |note: sale
+element: 8  |timestamp: 1794087164 |event: 7 |quantity: -3 |S#: 7 |SKU: SKU2018 |N#: 18 |note: damaged in transit
+
+---- WRITTEN TO .BIN ----
+
+FileType: INVP Version: 1 Record Count: 8 Version Flag: 0
+
+ELEMENTS:
+element: 1  |timestamp: 1794435247 |event: 0 |quantity: 5  |S#: 7 |SKU: SKU2003 |N#: 4  |note: sale
+element: 2  |timestamp: 1794435255 |event: 1 |quantity: 5  |S#: 7 |SKU: SKU2003 |N#: 4  |note: sale
+element: 3  |timestamp: 1794435262 |event: 2 |quantity: 5  |S#: 7 |SKU: SKU2003 |N#: 4  |note: sale
+element: 4  |timestamp: 1794435242 |event: 3 |quantity: 3  |S#: 7 |SKU: SKU2003 |N#: 4  |note: sale
+element: 5  |timestamp: 1794143507 |event: 4 |quantity: 3  |S#: 7 |SKU: SKU2005 |N#: 4  |note: sale
+element: 6  |timestamp: 1794089553 |event: 5 |quantity: 3  |S#: 7 |SKU: SKU1012 |N#: 4  |note: sale
+element: 7  |timestamp: 1794088331 |event: 6 |quantity: 2  |S#: 7 |SKU: SKU1012 |N#: 4  |note: sale
+element: 8  |timestamp: 1794087164 |event: 7 |quantity: -3 |S#: 7 |SKU: SKU2018 |N#: 18 |note: damaged in transit

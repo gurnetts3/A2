@@ -1,0 +1,23 @@
+-----PACK INVENTORY-----
+<datetime>|<event>|<item>|<quantity>|<note>
+11/11/2026 21:58:21|OUT*  |SKU1008|-128|sale
+11/11/2026 21:47:15|ADJ   |SKU1011|127|shrinkage
+08/11/2026 13:52:33|IN    |SKU2019|0  |delivery from warehouse
+
+RECORDS BEING WRITTEN:
+
+FileType: INVP Version: 1 Record Count: 3 Version Flag: 0
+
+ELEMENTS:
+element: 1  |timestamp: 1794434301 |event: 5 |quantity: -128 |S#: 7 |SKU: SKU1008 |N#: 4  |note: sale
+element: 2  |timestamp: 1794433635 |event: 2 |quantity: 127 |S#: 7 |SKU: SKU1011 |N#: 9  |note: shrinkage
+element: 3  |timestamp: 1794145953 |event: 0 |quantity: 0  |S#: 7 |SKU: SKU2019 |N#: 23 |note: delivery from warehouse
+
+---- WRITTEN TO .BIN ----
+
+FileType: INVP Version: 1 Record Count: 3 Version Flag: 0
+
+ELEMENTS:
+element: 1  |timestamp: 1794434301 |event: 5 |quantity: -128 |S#: 7 |SKU: SKU1008 |N#: 4  |note: sale
+element: 2  |timestamp: 1794433635 |event: 2 |quantity: 127 |S#: 7 |SKU: SKU1011 |N#: 9  |note: shrinkage
+element: 3  |timestamp: 1794145953 |event: 0 |quantity: 0  |S#: 7 |SKU: SKU2019 |N#: 23 |note: delivery from warehouse

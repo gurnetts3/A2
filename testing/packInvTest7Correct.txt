@@ -1,0 +1,35 @@
+-----PACK INVENTORY-----
+<datetime>|<event>|<item>|<quantity>|<note>
+11/11/2011 11:11:11|OUT   |SKU2003|5  |seventh
+11/11/2011 11:11:00|OUT   |SKU2003|5  |six
+11/11/2011 11:00:11|OUT   |SKU2003|5  |fifth
+11/11/2011 00:11:11|OUT   |SKU2003|5  |fourth
+10/11/2011 11:11:11|OUT   |SKU2003|5  |third
+11/10/2011 11:11:11|OUT   |SKU2003|5  |second
+11/11/2010 11:11:11|OUT   |SKU2003|5  |first
+
+RECORDS BEING WRITTEN:
+
+FileType: INVP Version: 1 Record Count: 7 Version Flag: 0
+
+ELEMENTS:
+element: 1  |timestamp: 1289473871 |event: 1 |quantity: 5  |S#: 7 |SKU: SKU2003 |N#: 5  |note: first
+element: 2  |timestamp: 1318331471 |event: 1 |quantity: 5  |S#: 7 |SKU: SKU2003 |N#: 6  |note: second
+element: 3  |timestamp: 1320923471 |event: 1 |quantity: 5  |S#: 7 |SKU: SKU2003 |N#: 5  |note: third
+element: 4  |timestamp: 1320970271 |event: 1 |quantity: 5  |S#: 7 |SKU: SKU2003 |N#: 6  |note: fourth
+element: 5  |timestamp: 1321009211 |event: 1 |quantity: 5  |S#: 7 |SKU: SKU2003 |N#: 5  |note: fifth
+element: 6  |timestamp: 1321009860 |event: 1 |quantity: 5  |S#: 7 |SKU: SKU2003 |N#: 3  |note: six
+element: 7  |timestamp: 1321009871 |event: 1 |quantity: 5  |S#: 7 |SKU: SKU2003 |N#: 7  |note: seventh
+
+---- WRITTEN TO .BIN ----
+
+FileType: INVP Version: 1 Record Count: 7 Version Flag: 0
+
+ELEMENTS:
+element: 1  |timestamp: 1289473871 |event: 1 |quantity: 5  |S#: 7 |SKU: SKU2003 |N#: 5  |note: first
+element: 2  |timestamp: 1318331471 |event: 1 |quantity: 5  |S#: 7 |SKU: SKU2003 |N#: 6  |note: second
+element: 3  |timestamp: 1320923471 |event: 1 |quantity: 5  |S#: 7 |SKU: SKU2003 |N#: 5  |note: third
+element: 4  |timestamp: 1320970271 |event: 1 |quantity: 5  |S#: 7 |SKU: SKU2003 |N#: 6  |note: fourth
+element: 5  |timestamp: 1321009211 |event: 1 |quantity: 5  |S#: 7 |SKU: SKU2003 |N#: 5  |note: fifth
+element: 6  |timestamp: 1321009860 |event: 1 |quantity: 5  |S#: 7 |SKU: SKU2003 |N#: 3  |note: six
+element: 7  |timestamp: 1321009871 |event: 1 |quantity: 5  |S#: 7 |SKU: SKU2003 |N#: 7  |note: seventh
