@@ -359,17 +359,18 @@ sku_total *sum_recs(Record *records, unsigned int cnt, int event_type, top_repor
             *num_skus += 1;
         }
 
-    }
+    
 
-    //net stock: in+, out-, ad+/-    top items: in+, out+, adj+/-
-    //Note: alert has no quantity
-    if (type == IN || type == ADJ){ //adj(+(-qty)) is still subtracting
-        totals[found].net += qty;
-        totals[found].moved += qty;
-    }
-    else if (type == OUT){
-        totals[found].net -= qty;
-        totals[found].moved += qty; //+ for moved
+        //net stock: in+, out-, ad+/-    top items: in+, out+, adj+/-
+        //Note: alert has no quantity
+        if (type == IN || type == ADJ){ //adj(+(-qty)) is still subtracting
+            totals[found].net += qty;
+            totals[found].moved += qty;
+        }
+        else if (type == OUT){
+            totals[found].net -= qty;
+            totals[found].moved += qty; //+ for moved
+        }
     }
     return totals;
 
