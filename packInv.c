@@ -321,7 +321,7 @@ int checkSKU(char * line)
 
 int checkQuantity(char * line)
 {
-    if (line[0] == "\n")
+    if (line[0] == '\n')
     {
         return 1;
     }
@@ -345,7 +345,7 @@ int checkQuantity(char * line)
 
 int checkNote(char * line)
 {
-    if (line != NULL && strstr(line, "-") != NULL || strlen(line) > 0 )
+    if (strstr(line, "-") != NULL || strlen(line) > 0 )
     {
         if (strlen(line) <= MAX_NOTE_LEN)
         {
@@ -465,12 +465,12 @@ void freeLL(HeaderLL * hLL)
 void testReadFromBinary(FILE * outRead)
 {
     fseek(outRead, 0, SEEK_END);
-    long fileSize = ftell(outRead);
+    //long fileSize = ftell(outRead);
     rewind(outRead);
 
-    char testByte;
-    size_t canRead = fread(&testByte, 1, 1, outRead);
-    rewind(outRead);
+    //char testByte;
+    //size_t canRead = fread(&testByte, 1, 1, outRead);
+    //rewind(outRead);
 
     Header rH = {0};
     fread(&rH.fileType, sizeof(char), 4, outRead);
