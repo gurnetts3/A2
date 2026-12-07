@@ -16,4 +16,61 @@ readInv.o: readInv.c readInv.h sharedInv.h
 .PHONY: clean
 
 clean:
-	rm -f *.o main a.out *.bin
+	rm -f *.o main a.out *.bin *TEST.txt
+
+packInvTest1: testing/packInvTest1.log testing/packInvTest1Correct.txt
+	./main -i testing/packInvTest1.log -o packInvTest1.bin > packInvTest1TEST.txt
+
+packInvTest1Diff: packInvTest1TEST.txt testing/packInvTest1Correct.txt
+	diff packInvTest1TEST.txt testing/packInvTest1Correct.txt
+
+packInvTest2: testing/packInvTest2.log testing/packInvTest2Correct.txt
+	./main -i testing/packInvTest2.log -o packInvTest2.bin
+	./main -i testing/packInvTest2.log -o packInvTest2.bin > packInvTest2TEST.txt
+	diff packInvTest2TEST.txt testing/packInvTest2Correct.txt
+
+packInvTest3: testing/packInvTest3.log  testing/packInvTest3Correct.txt
+	./main -i testing/packInvTest3.log -o packInvTest3.bin
+	./main -i testing/packInvTest3.log -o packInvTest3.bin > packInvTest3TEST.txt
+	diff packInvTest3TEST.txt testing/packInvTest3Correct.txt	
+
+packInvTest4: testing/packInvTest4.log  testing/packInvTest4Correct.txt
+	./main -i testing/packInvTest4.log -o packInvTest4.bin
+	./main -i testing/packInvTest4.log -o packInvTest4.bin > packInvTest4TEST.txt
+	diff packInvTest4TEST.txt testing/packInvTest4Correct.txt	
+
+packInvTest5: testing/packInvTest5.log  testing/packInvTest5Correct.txt
+	./main -i testing/packInvTest5.log -o packInvTest5.bin
+	./main -i testing/packInvTest5.log -o packInvTest5.bin > packInvTest5TEST.txt
+	diff packInvTest5TEST.txt testing/packInvTest5Correct.txt
+
+packInvTest6: testing/packInvTest6.log testing/packInvTest6Correct.txt
+	./main -i testing/packInvTest6.log -o packInvTest6.bin
+	./main -i testing/packInvTest6.log -o packInvTest6.bin > packInvTest6TEST.txt
+	diff packInvTest6TEST.txt testing/packInvTest6Correct.txt
+
+packInvTest7: testing/packInvTest7.log testing/packInvTest7Correct.txt
+	./main -i testing/packInvTest7.log -o packInvTest7.bin -s 
+	./main -i testing/packInvTest7.log -o packInvTest7.bin -s > packInvTest7TEST.txt
+	diff packInvTest7TEST.txt testing/packInvTest7Correct.txt
+
+packInvTest8: testing/packInvTest8.log testing/packInvTest8Correct.txt
+	./main -i testing/packInvTest8.log -o packInvTest8.bin -c
+	./main -i testing/packInvTest8.log -o packInvTest8.bin -c > packInvTest8TEST.txt
+	diff packInvTest8TEST.txt testing/packInvTest8Correct.txt
+
+
+packInvTest9: logSample.log testing/packInvTest9Correct.txt
+	./main -i logSample.log -o packInvTest9.bin -c -s
+	./main -i logSample.log -o packInvTest9.bin -c -s > packInvTest9TEST.txt
+	diff packInvTest9TEST.txt testing/packInvTest9Correct.txt
+
+packInvTestPRE: testing/packInvTest7.log
+	./main -i testing/packInvTest7.log -o packInvTest7.bin -c
+	./main -i testing/packInvTest7.log -o packInvTest7.bin -c > testing/packInvTest7Correct.txt
+
+packInvTestPRE9: logSample.log
+	./main -i logSample.log -o packInvTest9.bin -c -s
+	./main -i logSample.log -o packInvTest9.bin -c -s> testing/packInvTest9Correct.txt
+
+

@@ -1,0 +1,20 @@
+-----PACK INVENTORY-----
+<datetime>|<event>|<item>|<quantity>|<note>
+11/11/2026 22:14:07|OUT   |SKU2003|5  |passes
+11/11/2026 22:14:15|OUT   |SKU2003|5  |-
+
+RECORDS BEING WRITTEN:
+
+FileType: INVP Version: 1 Record Count: 2 Version Flag: 0
+
+ELEMENTS:
+element: 1  |timestamp: 1794435247 |event: 1 |quantity: 5  |S#: 7 |SKU: SKU2003 |N#: 6  |note: passes
+element: 2  |timestamp: 1794435255 |event: 1 |quantity: 5  |S#: 7 |SKU: SKU2003 |N#: 1  |note: -
+
+---- WRITTEN TO .BIN ----
+
+FileType: INVP Version: 1 Record Count: 2 Version Flag: 0
+
+ELEMENTS:
+element: 1  |timestamp: 1794435247 |event: 1 |quantity: 5  |S#: 7 |SKU: SKU2003 |N#: 6  |note: passes
+element: 2  |timestamp: 1794435255 |event: 1 |quantity: 5  |S#: 7 |SKU: SKU2003 |N#: 1  |note: -

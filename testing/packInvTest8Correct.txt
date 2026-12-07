@@ -1,0 +1,38 @@
+-----PACK INVENTORY-----
+<datetime>|<event>|<item>|<quantity>|<note>
+11/11/2026 06:50:21|OUT   |SKU1008|4  |sale
+11/11/2026 18:58:21|OUT   |SKU1008|4  |sale
+08/11/2026 13:11:47|IN    |SKU2005|3  |sale
+11/11/2026 21:58:21|OUT*  |SKU1008|4  |sale
+08/11/2026 13:45:12|IN    |SKU2005|3  |sale
+08/10/2026 13:11:47|IN    |SKU2005|3  |sale
+11/11/2026 21:58:21|OUT   |SKU1008|7  |sale
+11/11/2026 21:58:30|OUT   |SKU1008|4  |sale
+08/11/2026 13:11:47|IN    |SKU1008|3  |sale
+08/11/2026 13:11:47|IN    |SKU2005|3  |profit
+
+RECORDS BEING WRITTEN:
+
+FileType: INVP Version: 1 Record Count: 7 Version Flag: 0
+
+ELEMENTS:
+element: 1  |timestamp: 1794434310 |event: 9 |quantity: 4  |S#: 7 |SKU: SKU1008 |N#: 5  |note: 3sale
+element: 2  |timestamp: 1794145512 |event: 8 |quantity: 3  |S#: 7 |SKU: SKU2005 |N#: 5  |note: 2sale
+element: 3  |timestamp: 1794434301 |event: 5 |quantity: 4  |S#: 7 |SKU: SKU1008 |N#: 4  |note: sale
+element: 4  |timestamp: 1791465107 |event: 0 |quantity: 3  |S#: 7 |SKU: SKU2005 |N#: 4  |note: sale
+element: 5  |timestamp: 1794434301 |event: 1 |quantity: 7  |S#: 7 |SKU: SKU1008 |N#: 4  |note: sale
+element: 6  |timestamp: 1794143507 |event: 0 |quantity: 3  |S#: 7 |SKU: SKU1008 |N#: 4  |note: sale
+element: 7  |timestamp: 1794143507 |event: 0 |quantity: 3  |S#: 7 |SKU: SKU2005 |N#: 6  |note: profit
+
+---- WRITTEN TO .BIN ----
+
+FileType: INVP Version: 1 Record Count: 7 Version Flag: 0
+
+ELEMENTS:
+element: 1  |timestamp: 1794434310 |event: 9 |quantity: 4  |S#: 7 |SKU: SKU1008 |N#: 5  |note: 3sale
+element: 2  |timestamp: 1794145512 |event: 8 |quantity: 3  |S#: 7 |SKU: SKU2005 |N#: 5  |note: 2sale
+element: 3  |timestamp: 1794434301 |event: 5 |quantity: 4  |S#: 7 |SKU: SKU1008 |N#: 4  |note: sale
+element: 4  |timestamp: 1791465107 |event: 0 |quantity: 3  |S#: 7 |SKU: SKU2005 |N#: 4  |note: sale
+element: 5  |timestamp: 1794434301 |event: 1 |quantity: 7  |S#: 7 |SKU: SKU1008 |N#: 4  |note: sale
+element: 6  |timestamp: 1794143507 |event: 0 |quantity: 3  |S#: 7 |SKU: SKU1008 |N#: 4  |note: sale
+element: 7  |timestamp: 1794143507 |event: 0 |quantity: 3  |S#: 7 |SKU: SKU2005 |N#: 6  |note: profit

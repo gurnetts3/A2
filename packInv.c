@@ -33,10 +33,6 @@ void packInventory(int argc, char *argv[])
 
     optind = 1;
 
-    for (int i = 0; i < argc; i++) {
-    printf("argv[%d] = '%s'\n", i, argv[i]);
-}
-
     while ((opt = getopt(argc, argv, "i:o:sc")) != -1) 
     {
         switch (opt) 
@@ -61,8 +57,6 @@ void packInventory(int argc, char *argv[])
         }
     }
 
-    printf("DEBUG -> in: %s | out: %s | sort: %d | collapse: %d\n", 
-       inputFile, outputFile, sort_flag, collapse_flag);
     //check input file (required)
     if (inputFile == NULL) 
     {
@@ -114,16 +108,11 @@ void packInventory(int argc, char *argv[])
 
         int yr, mon, da, hr, min, sec;
 
-        //struct tm dt = {0};
         sscanf(token,"%d/%d/%d %d:%d:%d\n", &da, &mon, &yr, &hr, &min, &sec);
 
-        //dt.tm_mon -=1;
-        //dt.tm_year-=1900;
-        //dt.tm_isdst = -1;
-
-        //time_t unixTime = mktime(&dt);
-        int unixTime = 0;
-        int date = 0;
+        yr += 2000;
+        unsigned int unixTime = 0;
+        unsigned int date = 0;
         unixTime = getUnixTime(yr,mon,da,hr,min,sec);
         date = getUnixTime(yr, mon, da, 0,0,0);
 
@@ -176,6 +165,10 @@ void packInventory(int argc, char *argv[])
 
         //NOTE
         token = strtok(NULL, "|\n");
+        if (token == NULL)
+        {
+            continue;
+        }
         check = checkNote(token);
 
         if (check == 1)
@@ -279,6 +272,12 @@ int checkDayTime(char * line)
     int mday, mon, year, hour, min, sec;
     if(sscanf(line,"%d/%d/%d %d:%d:%d\n", &mday, &mon, &year, &hour, &min, &sec) == 6)
     {
+        if (mday < 1 || mday > 31 || mon < 1 || mon > 12 || year < 0 || year > 99 || hour < 0 || hour > 23 ||
+            min < 0 || min > 59 || sec < 0 || sec > 59)
+        {
+            return 1;
+        }
+
         return 0;
     }
     else
@@ -304,6 +303,14 @@ int checkSKU(char * line)
 {
     if (strlen(line) <= MAX_SKU_LEN && strstr(line, "SKU") != NULL)
     {
+        char check[4];
+        strncpy (check, line, 3);
+        check[3] = '\0';
+        if (strcmp(check, "SKU") != 0)
+        {
+            return 1;
+        }
+
         return 0;
     }
     else
@@ -314,8 +321,17 @@ int checkSKU(char * line)
 
 int checkQuantity(char * line)
 {
-    signed int test;
-    sscanf(line, "%d", &test);
+    if (line[0] == "\n")
+    {
+        return 1;
+    }
+
+    int test;
+    if (sscanf(line, "%d", &test) != 1)
+    {
+        return 1;
+    }
+
 
     if (test >= MIN_QUANTITY && test <= MAX_QUANTITY)
     {
@@ -329,7 +345,7 @@ int checkQuantity(char * line)
 
 int checkNote(char * line)
 {
-    if (strstr(line, "-") != NULL || strlen(line) > 0 )
+    if (line != NULL && strstr(line, "-") != NULL || strlen(line) > 0 )
     {
         if (strlen(line) <= MAX_NOTE_LEN)
         {
@@ -636,8 +652,6 @@ void sortRecords(HeaderLL * hLL)
             }
         }
     }
-
-
 }
 
 int checkCollapse(ElementLL eLL, HeaderLL * hLL, EventByte eB)

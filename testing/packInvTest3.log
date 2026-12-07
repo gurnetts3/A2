@@ -1,0 +1,14 @@
+<datetime>|<event>|<item>|<quantity>|<note>
+11/11/26 22:14:07|IN|SKU2003|5|sale
+11/11/26 22:14:15|OUT|SKU2003|5|sale
+11/11/26 22:14:22|ADJ|SKU2003|5|sale
+11/11/26 22:14:02|ALERT|SKU2003|3|sale
+11/11/26 21:58:21|UNKN|SKU1008|4|sale
+11/11/26 21:47:15|IN+|SKU1011|-2|shrinkage
+08/11/26 13:52:33|*OUT|SKU2019|48|delivery from warehouse
+08/11/26 13:32:08||SKU1014|2|online order
+08/11/26 13:11:47|IN*|SKU2005|3|sale
+07/11/26 22:12:33|OUT*|SKU1012|3|sale
+07/11/26 21:52:11|ADJ*|SKU1012|2|sale
+07/11/26 21:32:44|ALERT*|SKU2018|-3|damaged in transit
+07/11/26 21:12:22|adj|SKU1004|52|delivery from warehouse
