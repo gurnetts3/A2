@@ -306,6 +306,7 @@ sku_total *sum_recs(Record *records, unsigned int cnt, int event_type, top_repor
     count_report->total = 0;
     count_report->alerts = 0;
     count_report->flagged = 0;
+    *num_skus = 0;
 
     //initialize totals array
     totals = malloc(capacity * sizeof(sku_total));
