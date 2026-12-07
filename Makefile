@@ -13,10 +13,16 @@ packInv.o: packInv.c packInv.h sharedInv.h
 readInv.o: readInv.c readInv.h sharedInv.h
 	$(CC) $(CFLAGS) -c readInv.c
 
-.PHONY: clean
+testRead: testing/test_read.c readInv.o readInv.h sharedInv.h
+	$(CC) $(CFLAGS) -I. -o testRead testing/test_read.c readInv.o
+
+test: testRead
+	./testRead
+
+.PHONY: clean test
 
 clean:
-	rm -f *.o main a.out *.bin *TEST.txt
+	rm -f *.o main a.out *.bin testRead test.bin *TEST.txt
 
 packInvTest1: testing/packInvTest1.log testing/packInvTest1Correct.txt
 	./main -i testing/packInvTest1.log -o packInvTest1.bin > packInvTest1TEST.txt

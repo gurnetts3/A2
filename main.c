@@ -20,7 +20,7 @@ void printUsage(void){
     printf("-s          sort records by timestamp oldest->newest(.log)\n");
     printf("-c          collapse duplicate records(.log)\n");
     printf("-e type:    filter records by event type(.bin)\n");
-    printf("-t N:       only show the top N records(.bin)\n");
+    printf("-t N:       only show the top N records(.bin). If you want see all records, don't use this\n");
     printf("-u          print usage and exit\n");
 }
     
@@ -28,7 +28,7 @@ void printUsage(void){
 int main(int argc, char *argv[]){
 	int opt;
     char *inputFile = NULL;
-    char *outputFile = NULL;
+    //char *outputFile = NULL;
     char *extension;
     int sort_flag = 0;
     int collapse_flag = 0;
@@ -41,9 +41,9 @@ int main(int argc, char *argv[]){
             case 'i':
                 inputFile = optarg;
                 break;
-            case 'o':
-                outputFile = optarg;
-                break;
+            //case 'o':
+                //outputFile = optarg;
+                //break;
             case 's':
                 sort_flag = 1;
                 break;
@@ -76,7 +76,7 @@ int main(int argc, char *argv[]){
         exit(EXIT_FAILURE);
     }
     //check file extension
-    extension = strrchr(inputFile, '.');
+    extension = strrchr(inputFile, '.');//finds last occurence of specified char in string, returns pointer to the character
     
     //file extension required
     if (extension == NULL){

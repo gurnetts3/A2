@@ -54,7 +54,7 @@ int parse_read_opts(int argc, char *argv[], read_opt *options);
 //parameters: fp(pointer to file that header is read from)
 //            header(pointer to the bin_header struct)
 //returns: 0 or 1 (pass or fail)
-int readHeader(FILE *fp, bin_header *header);
+int read_header(FILE *fp, bin_header *header);
 
 //purpose: load records from file into an array of Record structs
 //parameters: fp(pointer to file), rec_cnt(number of records to load)
@@ -82,5 +82,6 @@ int read_note(FILE *fp, Record *record, int run_len);
 //returns: none
 void readInventory(int argc, char *argv[]);
 
+void test_recs(Record *records, unsigned int count);
 
 #endif 

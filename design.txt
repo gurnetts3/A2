@@ -58,3 +58,23 @@ second goal cont'd
 
 Ben just committed a working program that creates the .bin file so I have something to work/test with.
 
+dec 5
+third goal: testing
+- test to read parse_read_opts
+    - see test_strat.txt
+- test read_header
+- REALIZATION: I didnt need to wait for bens packInv to be implemented before testing and actually only need for end to end testing. 
+- changed readHeader to read_header so readInventory stands out as the main function for read.
+- all tests passed up to this point, will move on to next goal after looking at compiler warnings.
+- ISSUES:
+    - In function ‘main’: char *outputFile = NULL; [-Wunused-but-set-variable]
+    - In function ‘read_rec’: record->event = fixed_bytes[4]; //event [-Wuninitialized]
+    - In function ‘readInventory’: if (records == NULL){[-Wmaybe-uninitialized]
+- FIXES:
+    - *outputFile isnt used in main and only gets used in pack/read although I would like to leave it in to feel a sense of completeness/readability, will remove it for sake of efficency
+    - fixed_bytes wasnt read so record fields were garbage, had to read the 7 fixed bytes first.
+    - records = load_recs(fp, header.rec_cnt); call was commented out in readInventory() from before I had it built and implemented.
+no more errors or warnings.
+- test read_rec
+- test load_records
+- tests passed with no warnings
